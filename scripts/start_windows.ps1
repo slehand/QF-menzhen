@@ -63,12 +63,20 @@ if (-not (Is-PortOpen $env:QF_DB_HOST $env:QF_DB_PORT)) {
     $Server=Join-Path $MysqlBin 'mysqld.exe'
     $Base=Split-Path -Parent $MysqlBin
     $Data=Join-Path $Run 'mysql'
+    $MysqlData=$Data
+    if ($Data -match '[^\x00-\x7F]') {
+        $AsciiRun=Join-Path $env:LOCALAPPDATA 'qf_clinic_run'
+        if (-not (Test-Path -LiteralPath $AsciiRun)) {
+            cmd /c "mklink /J ""$AsciiRun"" ""$Run""" | Out-Null
+        }
+        $MysqlData=Join-Path $AsciiRun 'mysql'
+    }
     if (-not (Test-Path -LiteralPath (Join-Path $Data 'mysql'))) {
         New-Item -ItemType Directory -Path $Data -Force | Out-Null
-        & $Server --no-defaults --initialize-insecure "--basedir=$Base" "--datadir=$Data" --console
+        & $Server --no-defaults --initialize-insecure "--basedir=$Base" "--datadir=$MysqlData" --console
         if ($LASTEXITCODE) { throw 'MySQL initialization failed.' }
     }
-    Run-Process 'mysql' $Server "--no-defaults --basedir=""$Base"" --datadir=""$Data"" --bind-address=127.0.0.1 --port=$env:QF_DB_PORT --mysqlx=0 --console" $Root
+    Run-Process 'mysql' $Server "--no-defaults --basedir=""$Base"" --datadir=""$MysqlData"" --bind-address=127.0.0.1 --port=$env:QF_DB_PORT --mysqlx=0 --console" $Root
     Wait-Port 'MySQL' $env:QF_DB_HOST $env:QF_DB_PORT
 }
 $DbArgs=@('--protocol=tcp',"--host=$env:QF_DB_HOST","--port=$env:QF_DB_PORT","--user=$env:QF_DB_USER",'--default-character-set=utf8mb4','--batch','--skip-column-names')
@@ -105,7 +113,15 @@ if (-not (Is-PortOpen $env:QF_REDIS_HOST $env:QF_REDIS_PORT)) {
     }
     if (-not $Redis) { $Redis=(Get-Command redis-server.exe -ErrorAction SilentlyContinue).Source }
     if (-not $Redis) { throw 'Redis unavailable. Set QF_REDIS_SERVER or start a compatible local server.' }
-    Run-Process 'redis' $Redis "--bind 127.0.0.1 --port $env:QF_REDIS_PORT --appendonly no --dir ""$Run""" $Root
+    $RedisDir=$Run
+    if ($Run -match '[^\x00-\x7F]') {
+        $AsciiRun=Join-Path $env:LOCALAPPDATA 'qf_clinic_run'
+        if (-not (Test-Path -LiteralPath $AsciiRun)) {
+            cmd /c "mklink /J ""$AsciiRun"" ""$Run""" | Out-Null
+        }
+        $RedisDir=$AsciiRun
+    }
+    Run-Process 'redis' $Redis "--bind 127.0.0.1 --port $env:QF_REDIS_PORT --appendonly no --dir ""$RedisDir""" $Root
     Wait-Port 'Redis' $env:QF_REDIS_HOST $env:QF_REDIS_PORT
 }
 
