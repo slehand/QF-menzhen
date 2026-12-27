@@ -102,6 +102,10 @@ try {
     if ($LASTEXITCODE) { throw 'V3.0 migration failed.' }
     & $Mysql @DbArgs $env:QF_DB_NAME -e "SOURCE $BaseSql/qf_week4.sql"
     if ($LASTEXITCODE) { throw 'V4.0 migration failed.' }
+    foreach ($sql in @('qf_week5.sql','qf_week5_map.sql')) {
+        & $Mysql @DbArgs $env:QF_DB_NAME -e "SOURCE $BaseSql/$sql"
+        if ($LASTEXITCODE) { throw "V5.0 migration failed for $sql" }
+    }
 } finally {
     if ($env:QF_DB_PASSWORD) { Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue }
 }
@@ -181,7 +185,7 @@ $Jar=Join-Path $Root 'source/backend/ruoyi-admin/target/ruoyi-admin.jar'
 $Prebuilt=Join-Path $Root 'deploy/ruoyi-admin.jar'
 if (-not (Is-PortOpen '127.0.0.1' $env:QF_JAVA_PORT)) {
     if ($Rebuild -or (-not (Test-Path -LiteralPath $Jar) -and -not (Test-Path -LiteralPath $Prebuilt))) {
-        & (Get-Command mvn.cmd).Source -f source/backend/pom.xml -DskipTests package
+        & (Get-Command mvn.cmd).Source -f source/backend/pom.xml "-Dmaven.repo.local=$Run/maven" -DskipTests package
         if ($LASTEXITCODE) { throw 'RuoYi build failed.' }
     }
     $Selected=if (Test-Path -LiteralPath $Jar) { $Jar } else { $Prebuilt }

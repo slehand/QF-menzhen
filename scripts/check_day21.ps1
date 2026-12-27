@@ -1,0 +1,63 @@
+# Run from a Windows development checkout after building ruoyi-admin.
+$ErrorActionPreference='Stop'
+$Root=Split-Path -Parent $PSScriptRoot
+$Run=Join-Path $Root '.runtime'
+$Link=Join-Path $env:LOCALAPPDATA 'qf_clinic_run'
+$Redis=(Get-Item "$Run\redis\*\redis-server.exe").FullName
+$Jar=Join-Path $Root 'source\backend\ruoyi-admin\target\ruoyi-admin.jar'
+$Python=Join-Path $Run 'python\python.exe'
+$Check=Join-Path $PSScriptRoot 'day21_check.py'
+if (!(Test-Path $Jar)) { throw 'Build ruoyi-admin first.' }
+if (!(Test-Path $Link) -or (Get-Item $Link).Target -ne $Run) {
+    throw 'Use the English junction prepared by start_windows.ps1 for this checkout.'
+}
+$Dir=Join-Path $Link 'd21'
+New-Item -ItemType Directory -Force $Dir | Out-Null
+$Db='qf_day21_'+[guid]::NewGuid().ToString('N').Substring(0,10)
+$Mysql=$Cache=$Backend=$null
+function Test-Day21Port([int]$Port) {
+    $client=[Net.Sockets.TcpClient]::new()
+    try { return $client.ConnectAsync('127.0.0.1',$Port).Wait(250) -and $client.Connected }
+    catch { return $false }
+    finally { $client.Dispose() }
+}
+function Wait-Day21Port($Process,[int]$Port) {
+    for ($i=0;$i -lt 120;$i++) {
+        if ($Process.HasExited) { throw "Process exited. Check $Dir" }
+        if (Test-Day21Port $Port) { return }
+        Start-Sleep -Milliseconds 500
+    }
+    throw "Timeout on $Port"
+}
+foreach ($port in 33421,36421,38421) {
+    if (Test-Day21Port $port) { throw "Test port $port already occupied." }
+}
+try {
+    if (!(Test-Path "$Dir\data\mysql")) {
+        & mysqld --no-defaults --initialize-insecure "--datadir=$Dir\data"
+        if ($LASTEXITCODE) { throw 'Test MySQL initialization failed.' }
+    }
+    $Mysql=Start-Process (Get-Command mysqld).Source -WindowStyle Hidden -PassThru -RedirectStandardError "$Dir\mysql.log" -ArgumentList "--no-defaults --datadir=`"$Dir\data`" --port=33421 --bind-address=127.0.0.1 --mysqlx=0 --console"
+    Wait-Day21Port $Mysql 33421
+    $Cache=Start-Process $Redis -WindowStyle Hidden -PassThru -RedirectStandardOutput "$Dir\redis.log" -ArgumentList "--bind 127.0.0.1 --port 36421 --appendonly no --dir `"$Dir`""
+    Wait-Day21Port $Cache 36421
+    Write-Host "Test schema $Db"
+    & $Python -B $Check setup --db $Db
+    if ($LASTEXITCODE) { throw 'Migration checks failed.' }
+    Copy-Item $Jar "$Dir\test.jar" -Force
+    $secret=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
+    $Backend=Start-Process (Get-Command java).Source -WindowStyle Hidden -WorkingDirectory $Dir -PassThru -RedirectStandardOutput "$Dir\java.log" -RedirectStandardError "$Dir\java.err" -ArgumentList "-Duser.timezone=Asia/Shanghai -DQF_TOKEN_SECRET=$secret -DQF_DB_PORT=33421 -DQF_DB_NAME=$Db -DQF_REDIS_PORT=36421 -DQF_JAVA_PORT=38421 -DQF_OPERATIONS_ENABLED=false -jar test.jar --spring.profiles.active=druid,clinic"
+    Wait-Day21Port $Backend 38421
+    & $Python -B $Check api --db $Db
+    if ($LASTEXITCODE) { throw 'API checks failed.' }
+} finally {
+    if ($Backend -and !$Backend.HasExited) { $Backend.Kill(); $Backend.WaitForExit() }
+    if ($Cache -and !$Cache.HasExited) {
+        & (Join-Path (Split-Path $Redis) 'redis-cli.exe') -p 36421 shutdown nosave
+        [void]$Cache.WaitForExit(5000)
+    }
+    if ($Mysql -and !$Mysql.HasExited) {
+        & mysqladmin --host=127.0.0.1 -P33421 -uroot shutdown
+        [void]$Mysql.WaitForExit(10000)
+    }
+}
