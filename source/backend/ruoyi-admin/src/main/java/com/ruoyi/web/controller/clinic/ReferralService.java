@@ -46,22 +46,29 @@ public class ReferralService {
             """,campus,campus,service,service);
     }
 
-    public List<Map<String,Object>> query(Long id, Long appointment, Long campus, String status) {
+    public List<Map<String,Object>> query(Long id, Long appointment, Long campus, String status,String date,String owner) {
         return db.queryForList("""
             SELECT r.id,r.referral_no,r.appointment_id,r.source_campus_id,r.target_campus_id,
               r.service_id,s.name service,r.service_version,r.status,r.version,r.created_at,r.confirmed_at,
-              t.decision,t.reason,t.created_at decided_at
+              t.decision,t.reason,t.created_at decided_at,s.conditions,a.number appointment_no,
+              u.nick_name owner, v.nick_name receiver, d.name department,
+              (r.owner_id=? OR r.patient_id=?) can_withdraw
             FROM qf_referral_request r JOIN qf_campus_service s ON s.id=r.service_id
-            LEFT JOIN qf_referral_acceptance t ON t.referral_id=r.id WHERE
+            JOIN qf_department d ON d.id=s.dept_id JOIN qf_appointment a ON a.id=r.appointment_id
+            JOIN sys_user u ON u.user_id=r.owner_id
+            LEFT JOIN qf_referral_acceptance t ON t.referral_id=r.id
+            LEFT JOIN sys_user v ON v.user_id=t.receiver_id WHERE
             """ + access.scope() + """
               AND (? IS NULL OR r.id=?) AND (? IS NULL OR r.appointment_id=?)
               AND (? IS NULL OR r.target_campus_id=?) AND (? IS NULL OR r.status=?)
+              AND (? IS NULL OR DATE(r.created_at)=?) AND (? IS NULL OR u.nick_name LIKE CONCAT('%',?,'%'))
               ORDER BY r.id DESC
-            """,id,id,appointment,appointment,campus,campus,status,status);
+            """,SecurityUtils.getUserId(),SecurityUtils.getUserId(),id,id,appointment,appointment,campus,campus,
+                status,status,date,date,owner,owner);
     }
 
     public Map<String,Object> detail(long id) {
-        return query(id,null,null,null).stream().findFirst().orElseThrow(ReferralService::denied);
+        return query(id,null,null,null,null,null).stream().findFirst().orElseThrow(ReferralService::denied);
     }
 
     private static ClinicService.Failure denied() {

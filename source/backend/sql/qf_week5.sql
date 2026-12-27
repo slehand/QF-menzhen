@@ -102,3 +102,12 @@ INSERT IGNORE INTO qf_campus_staff(user_id,campus_id,duty)
  SELECT u.user_id,c.id,'DESK' FROM sys_user u JOIN qf_campus c ON c.code='MAIN'
  WHERE u.user_id=203 AND u.user_name='desk';
 COMMIT;
+
+-- Day 22. Cross-campus directory maintenance is a separate front-desk permission.
+INSERT IGNORE INTO sys_menu(menu_id,menu_name,parent_id,order_num,path,component,route_name,is_frame,is_cache,menu_type,perms,icon)
+ VALUES (6005,'跨院区服务协同',6000,5,'referrals','clinic/referrals/index','QfReferrals',1,1,'C','clinic:referrals','tree'),
+        (6006,'维护院区目录',6005,1,'',NULL,'',1,1,'F','clinic:catalog','');
+INSERT IGNORE INTO sys_role_menu(role_id,menu_id)
+ SELECT role_id,6005 FROM sys_role WHERE role_key IN ('qf_patient','qf_receiver','qf_desk')
+ UNION ALL SELECT role_id,6000 FROM sys_role WHERE role_key='qf_receiver'
+ UNION ALL SELECT role_id,6006 FROM sys_role WHERE role_key='qf_desk';

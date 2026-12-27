@@ -5,7 +5,10 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-WEB = Path(__file__).resolve().parents[1] / "deploy/web"
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "source/frontend/dist"
+if not (WEB / "index.html").is_file():
+    WEB = ROOT / "deploy/web"
 JAVA = urlsplit(os.getenv("QF_JAVA_URL", "http://127.0.0.1:38080"))
 API_PREFIXES = ("/prod-api/", "/dev-api/")
 SKIP = {"connection","transfer-encoding","keep-alive","proxy-authenticate","proxy-authorization","te","trailers","upgrade"}

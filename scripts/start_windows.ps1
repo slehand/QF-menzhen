@@ -196,7 +196,8 @@ if (-not (Is-PortOpen '127.0.0.1' $env:QF_JAVA_PORT)) {
 }
 if (-not (Is-PortOpen '127.0.0.1' $env:QF_WEB_PORT)) {
     $Web=Join-Path $Root 'source/frontend'
-    if (Test-Path -LiteralPath (Join-Path $Root 'deploy/web/index.html')) {
+    if ((Test-Path -LiteralPath (Join-Path $Web 'dist/index.html')) -or
+        (Test-Path -LiteralPath (Join-Path $Root 'deploy/web/index.html'))) {
         Run-Process 'web' $Python 'scripts/serve_web.py' $Root
     } else {
         if (-not (Test-Path -LiteralPath (Join-Path $Web 'node_modules/vite/bin/vite.js'))) {

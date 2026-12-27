@@ -49,7 +49,8 @@ router.beforeEach((to, from, next) => {
               }
             })
             const clinicHome = useUserStore().permissions.some(p => p === 'clinic:chat' || p === '*:*:*')
-            next(to.path === '/' && clinicHome ? { path: '/clinic/assistant', replace: true } : { ...to, replace: true })
+            const home = clinicHome ? '/clinic/assistant' : useUserStore().roles.includes('qf_receiver') ? '/clinic/referrals' : null
+            next(to.path === '/' && home ? { path: home, replace: true } : { ...to, replace: true })
           })
         }).catch(err => {
           useUserStore().logOut().then(() => {

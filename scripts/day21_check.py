@@ -149,3 +149,22 @@ migrate()
 assert sql("select count(*) from qf_referral_request") == '3'
 assert sql("select count(*) from qf_coord_event where kind='REFERRAL'") == '8'
 print('PASS withdrawal, stale version, source cancellation, migration replay with existing referrals')
+
+# Day 22: directory permissions, immutable versions and the status/owner filters.
+catalog_path = 'management/campus-services'
+for user in ('patient', 'receiver_east', 'receiver_main'):
+    res = requests.get(opt.url+'/clinic/'+catalog_path, headers=tokens[user], timeout=10)
+    assert res.status_code == 403 or res.json().get('code') == 403, res.text[:100]
+entry = dict(campus_id=east, doctor_id=1, name='教学登记', conditions='出示挂号凭证',
+             begins='09:00:00', ends='15:00:00', active=True)
+new = call('desk', catalog_path, entry)
+assert new['version'] == 1
+url = opt.url+'/clinic/'+catalog_path+'/'+str(new['id'])
+def update_catalog():
+    return requests.put(url, headers=tokens['desk'], json=dict(entry, expected_version=1, active=False), timeout=10)
+assert update_catalog().json()['version'] == 2
+assert update_catalog().json()['code'] == 'VERSION_CONFLICT'
+assert not any(s['name']==entry['name'] for s in call('patient','campus-services'))
+assert len(call('desk','referrals?status=REJECTED&owner=前台')) == 1
+assert len(call('desk','referrals/export?status=REJECTED&owner=前台').splitlines()) == 2
+print('PASS directory role checks, revisions, disabled services and filtered CSV')

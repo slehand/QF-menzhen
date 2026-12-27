@@ -18,13 +18,25 @@
           <span v-else>{{ row[col[0]] }}</span>
         </template>
       </el-table-column>
-      <el-table-column v-if="canEdit && tab !== 'appointments'" label="操作" width="155">
+      <el-table-column v-if="tab === 'appointments'" label="操作" width="110" fixed="right">
+        <template #default="{ row }"><el-button link type="primary" @click="appointment=row">预约详情</el-button></template>
+      </el-table-column>
+      <el-table-column v-else-if="canEdit" label="操作" width="155">
         <template #default="{ row }">
           <el-button link type="primary" @click="edit(row)">编辑</el-button>
           <el-button v-if="tab === 'batches' || row.active" link type="danger" @click="remove(row)">{{ tab === 'batches' ? '删除' : '停用' }}</el-button>
         </template>
       </el-table-column>
     </el-table>
+    <el-dialog :model-value="!!appointment" title="预约详情" width="min(540px, 96vw)" @close="appointment=null">
+      <el-descriptions v-if="appointment" :column="1" border>
+        <el-descriptions-item v-for="[key,label] in columns.appointments" :key="key" :label="label">{{ format(appointment[key]) }}</el-descriptions-item>
+      </el-descriptions>
+      <template #footer>
+        <el-button @click="appointment=null">关闭</el-button>
+        <el-button v-if="user.roles.includes('qf_desk')" type="primary" @click="openReferrals">跨院区服务协同</el-button>
+      </template>
+    </el-dialog>
     <el-dialog v-model="dialog" :title="dialogTitle" width="min(560px, 96vw)">
       <el-alert v-if="formError" :title="formError" type="error" show-icon @close="formError=''" />
       <el-form label-width="92px" :model="form" @submit.prevent="save">
@@ -59,6 +71,12 @@ import useUserStore from '@/store/modules/user'
 import { clinicRequest } from '@/api/clinic'
 
 const user = useUserStore()
+const router = useRouter()
+const appointment = ref(null)
+function openReferrals() {
+  router.push({ path:'/clinic/referrals', query:{ appointment:appointment.value.id } })
+  appointment.value = null
+}
 const canEdit = computed(() => user.roles.some(role => ['admin','qf_desk'].includes(role)))
 const tab = ref('schedules')
 const rows = ref([])

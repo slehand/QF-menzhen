@@ -1,4 +1,5 @@
 # Run from a Windows development checkout after building ruoyi-admin.
+param([switch]$PageDemo)
 $ErrorActionPreference='Stop'
 $Root=Split-Path -Parent $PSScriptRoot
 $Run=Join-Path $Root '.runtime'
@@ -14,7 +15,7 @@ if (!(Test-Path $Link) -or (Get-Item $Link).Target -ne $Run) {
 $Dir=Join-Path $Link 'd21'
 New-Item -ItemType Directory -Force $Dir | Out-Null
 $Db='qf_day21_'+[guid]::NewGuid().ToString('N').Substring(0,10)
-$Mysql=$Cache=$Backend=$null
+$Mysql=$Cache=$Backend=$Web=$null
 function Test-Day21Port([int]$Port) {
     $client=[Net.Sockets.TcpClient]::new()
     try { return $client.ConnectAsync('127.0.0.1',$Port).Wait(250) -and $client.Connected }
@@ -33,6 +34,7 @@ foreach ($port in 33421,36421,38421) {
     if (Test-Day21Port $port) { throw "Test port $port already occupied." }
 }
 try {
+    if ($PageDemo -and (Test-Day21Port 35422)) { throw 'Demo port 35422 already occupied.' }
     if (!(Test-Path "$Dir\data\mysql")) {
         & mysqld --no-defaults --initialize-insecure "--datadir=$Dir\data"
         if ($LASTEXITCODE) { throw 'Test MySQL initialization failed.' }
@@ -48,9 +50,19 @@ try {
     $secret=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
     $Backend=Start-Process (Get-Command java).Source -WindowStyle Hidden -WorkingDirectory $Dir -PassThru -RedirectStandardOutput "$Dir\java.log" -RedirectStandardError "$Dir\java.err" -ArgumentList "-Duser.timezone=Asia/Shanghai -DQF_TOKEN_SECRET=$secret -DQF_DB_PORT=33421 -DQF_DB_NAME=$Db -DQF_REDIS_PORT=36421 -DQF_JAVA_PORT=38421 -DQF_OPERATIONS_ENABLED=false -jar test.jar --spring.profiles.active=druid,clinic"
     Wait-Day21Port $Backend 38421
-    & $Python -B $Check api --db $Db
-    if ($LASTEXITCODE) { throw 'API checks failed.' }
+    if ($PageDemo) {
+        $env:QF_WEB_PORT='35422'
+        $env:QF_JAVA_URL='http://127.0.0.1:38421'
+        $Web=Start-Process $Python -WindowStyle Hidden -WorkingDirectory $Root -PassThru -ArgumentList '-B scripts/serve_web.py' -RedirectStandardError "$Dir\web.log"
+        Wait-Day21Port $Web 35422
+        Write-Host 'Day 22: http://127.0.0.1:35422/clinic/referrals'
+        Read-Host 'Press Enter to stop the isolated demo'
+    } else {
+        & $Python -B $Check api --db $Db
+        if ($LASTEXITCODE) { throw 'API checks failed.' }
+    }
 } finally {
+    if ($Web -and !$Web.HasExited) { $Web.Kill(); $Web.WaitForExit() }
     if ($Backend -and !$Backend.HasExited) { $Backend.Kill(); $Backend.WaitForExit() }
     if ($Cache -and !$Cache.HasExited) {
         & (Join-Path (Split-Path $Redis) 'redis-cli.exe') -p 36421 shutdown nosave
