@@ -32,6 +32,7 @@ ruoyi:
   name: 青枫门诊
   profile: ${QF_HOME:.}/.runtime/uploads
 qf:
+  exam-hold-seconds: ${QF_EXAM_HOLD_SECONDS:300}
   operations:
     enabled: ${QF_OPERATIONS_ENABLED:true}
     simulation: ${QF_NOTICE_SIMULATION:true}

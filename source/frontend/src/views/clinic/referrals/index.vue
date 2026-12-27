@@ -5,7 +5,7 @@
       <el-button icon="Refresh" :loading="busy" @click="load">刷新</el-button>
     </header>
     <el-alert v-if="error" type="error" show-icon :title="error" @close="error=''" />
-    <el-alert v-if="receipt" type="success" show-icon :title="receipt" @close="receipt=''" />
+    <el-alert v-if="receipt && tab==='list'" type="success" show-icon :title="receipt" @close="receipt=''" />
     <el-tabs v-model="tab">
       <el-tab-pane :label="receiver?'接收队列':patient?'我的转介':'转介登记'" name="list">
         <div v-if="desk" class="create">
@@ -56,6 +56,13 @@
           </el-table-column>
         </el-table>
       </el-tab-pane>
+      <el-tab-pane label="检查申请与组合预约" name="exams">
+        <el-tag v-if="linked" closable @close="reset">原预约 {{original?.number || linked}}</el-tag>
+        <Exams v-if="tab==='exams'" ref="exams" :desk="desk" :patient="patient" :receiver="receiver" :appointment="linked" />
+      </el-tab-pane>
+      <el-tab-pane v-if="editable" label="检查资源管理" name="resources">
+        <Resources v-if="tab==='resources'" ref="resources" :campuses="campuses"/>
+      </el-tab-pane>
       <el-tab-pane label="院区服务目录" name="catalog">
         <Catalog :campuses="campuses" :rows="catalog" :editable="editable" @refresh="load" />
       </el-tab-pane>
@@ -100,6 +107,8 @@
 import useUserStore from '@/store/modules/user'
 import { clinicRequest } from '@/api/clinic'
 import Catalog from './Catalog.vue'
+import Exams from './Exams.vue'
+import Resources from './Resources.vue'
 import { request } from './request'
 
 const user=useUserStore(), route=useRoute(), router=useRouter()
@@ -111,6 +120,7 @@ const next={WAIT_PATIENT:'患者核对并确认',SUBMITTED:'目标院区处理',
 const labels={create:'登记转介',confirm:'确认转介',withdraw:'撤回',accept:'接收',reject:'拒收'}
 const outcome={create:'WAIT_PATIENT',confirm:'SUBMITTED',accept:'ACCEPTED',reject:'REJECTED',withdraw:'WITHDRAWN'}
 const tab=ref('list'), busy=ref(false), saving=ref(false), error=ref(''), receipt=ref('')
+const exams=ref(), resources=ref()
 const rows=ref([]), catalog=ref([]), campuses=ref([]), appointments=ref([])
 const appointment=ref(), service=ref(), linked=ref(), filters=ref({}), applied=ref('')
 const detail=ref(), detailOpen=ref(false), confirmOpen=ref(false), plan=ref({}), formError=ref(''), reason=ref('')
@@ -128,6 +138,8 @@ function actions(row) {
   return options
 }
 async function load() {
+  if (tab.value==='exams' && exams.value) return exams.value.load()
+  if (tab.value==='resources' && resources.value) return resources.value.load()
   busy.value=true
   error.value=''
   try {

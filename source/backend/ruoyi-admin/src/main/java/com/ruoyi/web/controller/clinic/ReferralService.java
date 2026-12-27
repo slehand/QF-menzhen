@@ -113,10 +113,22 @@ public class ReferralService {
 
     // V4 has no appointment version. Include mutable source fields but not unrelated changes in remaining seats.
     private Map<String,Object> source(long appointment,long service,boolean create,boolean lock) {
+        return source(appointment,service,create,lock,false);
+    }
+
+    // Accepted transfers keep their approved service revision even after catalog updates.
+    Map<String,Object> examSource(Map<String,Object> r,boolean lock) {
+        var data=source(num(r,"appointment_id"),num(r,"service_id"),false,lock,true);
+        if (!data.get("snapshot").equals(r.get("source_snapshot"))) throw changed();
+        return data;
+    }
+
+    private Map<String,Object> source(long appointment,long service,boolean create,boolean lock,boolean accepted) {
         var base=coord.row("SELECT patient_id,schedule_id FROM qf_appointment WHERE id=?",appointment);
         if (lock) {
             clinic.lockPatient(num(base,"patient_id"));
             coord.row("SELECT id FROM qf_schedule WHERE id=? FOR UPDATE",base.get("schedule_id"));
+            if (accepted) coord.row("SELECT id FROM qf_appointment WHERE id=? FOR UPDATE",appointment);
         }
         var data=coord.row("""
             SELECT a.id appointment_id,a.number,a.patient_id,a.schedule_id,a.status,b.visit_date,b.begins,b.ends,
@@ -124,14 +136,14 @@ public class ReferralService {
               SHA2(CONCAT_WS('|',a.id,a.patient_id,a.status,a.schedule_id,a.dept_id,a.visit_date,b.doctor_id,
                 b.visit_date,b.begins,b.ends,b.active,c.id,s.id,s.campus_id,s.version,s.conditions),256) snapshot,
               IF(a.status='BOOKED' AND b.active AND TIMESTAMP(b.visit_date,b.begins)>NOW(),1,0) booked,
-              IF(s.active AND c.active AND t.active AND c.id<>t.id AND s.dept_id=a.dept_id
+              IF((s.active OR ?) AND c.active AND t.active AND c.id<>t.id AND s.dept_id=a.dept_id
                 AND s.valid_from<=CURDATE() AND (s.valid_to IS NULL OR s.valid_to>CURDATE())
                 AND EXISTS(SELECT 1 FROM qf_service_window w WHERE w.service_id=s.id AND w.active),1,0) eligible
             FROM qf_appointment a JOIN qf_schedule b ON b.id=a.schedule_id
             LEFT JOIN qf_week5_source m ON m.appointment_id=a.id
             JOIN qf_campus c ON c.id=COALESCE(m.campus_id,(SELECT id FROM qf_campus WHERE code='MAIN'))
             JOIN qf_campus_service s ON s.id=? JOIN qf_campus t ON t.id=s.campus_id WHERE a.id=?
-            """+(lock ? " FOR UPDATE" : ""),service,appointment);
+            """+(lock && !accepted ? " FOR UPDATE" : ""),accepted,service,appointment);
         if (create && coord.count("""
             SELECT COUNT(*) FROM qf_campus_staff WHERE user_id=? AND duty='DESK' AND active AND campus_id=?
             """,SecurityUtils.getUserId(),data.get("source_id"))==0) throw denied();

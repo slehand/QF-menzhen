@@ -71,3 +71,44 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_day21.ps1 -Pag
 教学设定由具备 clinic:catalog 的前台集中维护两个院区的服务，可新增、编辑或用启用开关停用。每个服务版本配置一个每日受理时段，科室由医生决定。有待患者确认或待接收单据时，先办结或撤回再更新。接收员只处理本院区经授权的转介。未进入检查预约阶段，接收凭证不代表已有检查占用。
 
 不带 -PageDemo 执行 scripts/check_day21.ps1 可跑自动回归。Day 22 已在 Day 21 用例上增加目录权限、创建与停用、重复旧版本拒绝、状态与登记人筛选以及 CSV 行数检查。
+
+## Day 23 · OCMS-R07 人工检查申请与组合预约
+
+沿用 Day 22 隔离演示命令及五个账号。正常配置 QF_EXAM_HOLD_SECONDS 默认 300 秒，修改后重启 Java 生效，允许 1 至 86400 秒。临近开始时最迟保留到时段开始。仅登记教学用人工申请号和项目名，不产生医嘱、诊断、检查结论或支付。
+
+### 页面走查
+
+1. 按 Day 22 步骤完成 TEST101 转介，使用 receiver_east 接收。首次升级有新增表，先通过启动脚本执行 qf_week5.sql。
+2. desk 进入「跨院区服务协同 → 检查资源管理」。两个院区各预置设备、场地、服务人员，次日 11:00、14:00、15:00 各有半小时时段，容量各 1。可新增资源、添加时段、启停资源或时段。重叠时段及仍有占用的停用请求会被拒绝。
+3. desk 在「检查申请与组合预约 → 登记检查申请」选择已接收转介，填 EX-001 和教学检查 A。前台或患者点「选择时段 → 预览组合」，核对三个资源。此时没有库存变化。
+4. 点击「整组保留」，前台可查看保留数量，患者登录后点「确认预约 → 确定预约」。前台不能代为确认。选「预约记录」查看凭证，点详情核对三项明细。申请和预约可分别导出 CSV。
+5. patient 点「授权接收岗」，receiver_east 可读本张检查行政摘要。撤销授权后重新查询即不可见。receiver_main 和 patient2 始终不可见。转介授权与检查授权相互独立。
+6. 重复登记不同编号，选择另一个空闲时段，等待过期或主动释放。再次刷新检查资源，三项保留量应全部归零。复现拒收反例时，在原预约下再登记一张转介并让患者提交，东院区拒收第二张，原检查凭证仍能查到。
+
+### 接口与数据约束
+
+- qf_exam_request 通过 referral_id 追溯已接收转介和原挂号，每张人工申请号唯一。GET/POST /clinic/exam-requests，GET /clinic/exam-requests/{id}/slots，患者 POST /clinic/exam-requests/{id}/share 管理摘要授权。
+- qf_exam_resource、qf_resource_slot 记录资源及容量。前台使用 /clinic/exam-resources 和 /clinic/resource-slots 查询、新增、按版本启停。按教学场景固定设备、场地、人员各一份，三者同院区、同起止时间。预约时检查服务窗口和患者已有预约冲突。
+- POST /clinic/exam-bookings/preview 保存三分钟的配置快照。/hold 用 preview_id、expected_version、request_id 整组保留。/{id}/confirm 和 /{id}/release 使用组合单版本与原预览号。相同请求重试返回原凭证。查询 /clinic/exam-bookings 和 /clinic/exam-requests，详情加 /{id}，导出加 /export，工具读取 /clinic/exam-context/{appointmentId}。所有检查读取共用 ReferralAccess 和检查授权过滤。
+- Java 在事务中重读原预约，按时段 ID 升序锁定，全部满足才写入 qf_resource_bundle 和三条 qf_resource_bundle_item。数据库限制每个申请最多一张有效组合单，保留量与已约量非负且合计不超过容量。确认和释放锁定同一主单和明细关联的时段，失败回滚。每两秒扫描过期单，确认直接检查数据库时间，扫描间隔不延长有效期。
+
+### 自动复测
+
+在仓库根目录用 PowerShell 执行下列任一命令。第一条把隔离后端保留期设为 8 秒，第二条不覆盖环境变量，环境未配置时实际等待默认 300 秒。并发用例复用 scripts/concurrency.py，同时提交 100 个不同患者的保留请求，使用独立挂号、转介和人工申请争用同一组三个容量为 1 的时段。
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_day21.ps1 -ExamTest
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_day21.ps1 -ExamTest -HoldSeconds 0
+~~~
+
+### Day 23 实测记录
+
+| 场景 | 本次隔离环境结果 |
+| --- | --- |
+| 缺设备、缺场地、缺人员 | 分别在预览后停用一项。新预览和原预览保留均返回 RESOURCE_INCOMPLETE，库存逐行一致，组合主单 0 行。 |
+| 手动释放与过期 | 先保留三份再释放。8 秒配置及 300 秒默认值分别实测，过期后全部释放，原请求无法再确认。 |
+| 接收岗授权 | 另一患者、错误院区、未授权和撤销授权后的接收员均无法读取检查记录。授权后目标接收员能从列表、详情、CSV 和工具接口读取。 |
+| 拒收后保留已确认检查 | 在先确认预约 EBfd387bcdda1a4422991b6679605caf42 后拒收同一挂号的第二张转介，重跑迁移。挂号主键、状态、排班、号源总量及检查主单、三项明细、各时段占用均与拒收前相同。 |
+| 最终构建 100 并发保留 | 1 次 HELD，99 次 RESOURCE_INCOMPLETE。新增 1 张组合单、3 条资源明细，各时段 held=1、booked=0，释放后恢复。耗时中位数 198.0 ms，P95 为 282.5 ms，仅代表本机隔离样本。 |
+| 原挂号变化 | 保留后在测试库模拟取消原挂号，确认返回 SOURCE_CHANGED，可释放保留。另一张已确认的检查仍可查。 |
+| 页面 | 通过前台、患者、东院区接收员登录走查 EX-001。前台登记、预览、保留，患者确认并授权，目标岗看到已确认记录。资源表三项已约各 1，停用占用中时段被拦截。 |

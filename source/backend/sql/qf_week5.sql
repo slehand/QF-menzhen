@@ -111,3 +111,59 @@ INSERT IGNORE INTO sys_role_menu(role_id,menu_id)
  SELECT role_id,6005 FROM sys_role WHERE role_key IN ('qf_patient','qf_receiver','qf_desk')
  UNION ALL SELECT role_id,6000 FROM sys_role WHERE role_key='qf_receiver'
  UNION ALL SELECT role_id,6006 FROM sys_role WHERE role_key='qf_desk';
+
+-- Day 23 / OCMS-R07. One unit of each type per teaching appointment.
+CREATE TABLE IF NOT EXISTS qf_exam_request (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, request_no VARCHAR(40) NOT NULL UNIQUE,
+ referral_id BIGINT NOT NULL, item_name VARCHAR(80) NOT NULL, created_by BIGINT NOT NULL,
+ shared BOOLEAN NOT NULL DEFAULT FALSE, version INT NOT NULL DEFAULT 1,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(referral_id) REFERENCES qf_referral_request(id), KEY(referral_id,created_at)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS qf_exam_resource (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, campus_id BIGINT NOT NULL,
+ kind ENUM('EQUIPMENT','ROOM','STAFF') NOT NULL, name VARCHAR(60) NOT NULL,
+ active BOOLEAN NOT NULL DEFAULT TRUE, version INT NOT NULL DEFAULT 1,
+ UNIQUE(campus_id,kind,name), FOREIGN KEY(campus_id) REFERENCES qf_campus(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS qf_resource_slot (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, resource_id BIGINT NOT NULL, begins DATETIME NOT NULL, ends DATETIME NOT NULL,
+ capacity INT NOT NULL, held INT NOT NULL DEFAULT 0, booked INT NOT NULL DEFAULT 0,
+ active BOOLEAN NOT NULL DEFAULT TRUE, version INT NOT NULL DEFAULT 1,
+ CHECK (ends>begins AND capacity>0 AND held>=0 AND booked>=0 AND held+booked<=capacity),
+ UNIQUE(resource_id,begins), KEY(begins,ends,active),
+ FOREIGN KEY(resource_id) REFERENCES qf_exam_resource(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS qf_exam_preview (
+ id CHAR(32) PRIMARY KEY, exam_id BIGINT NOT NULL, actor_id BIGINT NOT NULL, exam_version INT NOT NULL,
+ slot_snapshot JSON NOT NULL, expires_at DATETIME NOT NULL,
+ FOREIGN KEY(exam_id) REFERENCES qf_exam_request(id), KEY(actor_id,expires_at)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS qf_resource_bundle (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, booking_no VARCHAR(36) NOT NULL UNIQUE,
+ exam_id BIGINT NOT NULL, preview_id CHAR(32) NOT NULL UNIQUE, holder_id BIGINT NOT NULL,
+ begins DATETIME NOT NULL, ends DATETIME NOT NULL, expires_at DATETIME NOT NULL,
+ status ENUM('HELD','CONFIRMED','RELEASED','EXPIRED') NOT NULL, version INT NOT NULL DEFAULT 1,
+ confirmed_at DATETIME, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ live TINYINT GENERATED ALWAYS AS (IF(status IN ('HELD','CONFIRMED'),1,NULL)) STORED,
+ UNIQUE(exam_id,live), KEY(status,expires_at), FOREIGN KEY(exam_id) REFERENCES qf_exam_request(id),
+ FOREIGN KEY(preview_id) REFERENCES qf_exam_preview(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS qf_resource_bundle_item (
+ bundle_id BIGINT NOT NULL, slot_id BIGINT NOT NULL, kind ENUM('EQUIPMENT','ROOM','STAFF') NOT NULL,
+ PRIMARY KEY(bundle_id,kind), UNIQUE(bundle_id,slot_id),
+ FOREIGN KEY(bundle_id) REFERENCES qf_resource_bundle(id), FOREIGN KEY(slot_id) REFERENCES qf_resource_slot(id)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO qf_exam_resource(campus_id,kind,name)
+ SELECT c.id,t.kind,t.label FROM qf_campus c CROSS JOIN (
+ SELECT 'EQUIPMENT' kind,'模拟设备 01' label UNION ALL SELECT 'ROOM','检查室 01'
+ UNION ALL SELECT 'STAFF','服务人员 01') t WHERE c.code IN ('MAIN','EAST');
+-- Daily demonstration slots. Re-running for the same day never resets stock.
+INSERT IGNORE INTO qf_resource_slot(resource_id,begins,ends,capacity)
+ SELECT e.id,TIMESTAMP(CURDATE()+INTERVAL 1 DAY,t.starts),TIMESTAMP(CURDATE()+INTERVAL 1 DAY,t.finishes),1
+ FROM qf_exam_resource e CROSS JOIN (SELECT '11:00:00' starts,'11:30:00' finishes
+ UNION ALL SELECT '14:00:00','14:30:00' UNION ALL SELECT '15:00:00','15:30:00') t
+ WHERE e.name IN ('模拟设备 01','检查室 01','服务人员 01')
+ AND NOT EXISTS (SELECT 1 FROM qf_resource_slot s WHERE s.resource_id=e.id
+ AND s.begins<TIMESTAMP(CURDATE()+INTERVAL 1 DAY,t.finishes) AND s.ends>TIMESTAMP(CURDATE()+INTERVAL 1 DAY,t.starts));

@@ -1,5 +1,5 @@
 # Run from a Windows development checkout after building ruoyi-admin.
-param([switch]$PageDemo)
+param([switch]$PageDemo,[switch]$ExamTest,[int]$HoldSeconds=8)
 $ErrorActionPreference='Stop'
 $Root=Split-Path -Parent $PSScriptRoot
 $Run=Join-Path $Root '.runtime'
@@ -47,6 +47,10 @@ try {
     & $Python -B $Check setup --db $Db
     if ($LASTEXITCODE) { throw 'Migration checks failed.' }
     Copy-Item $Jar "$Dir\test.jar" -Force
+    if ($ExamTest -and !$PageDemo) {
+        if ($HoldSeconds -gt 0) { $env:QF_EXAM_HOLD_SECONDS=[string]$HoldSeconds }
+        $Check=Join-Path $PSScriptRoot 'day23_check.py'
+    }
     $secret=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
     $Backend=Start-Process (Get-Command java).Source -WindowStyle Hidden -WorkingDirectory $Dir -PassThru -RedirectStandardOutput "$Dir\java.log" -RedirectStandardError "$Dir\java.err" -ArgumentList "-Duser.timezone=Asia/Shanghai -DQF_TOKEN_SECRET=$secret -DQF_DB_PORT=33421 -DQF_DB_NAME=$Db -DQF_REDIS_PORT=36421 -DQF_JAVA_PORT=38421 -DQF_OPERATIONS_ENABLED=false -jar test.jar --spring.profiles.active=druid,clinic"
     Wait-Day21Port $Backend 38421
@@ -55,7 +59,7 @@ try {
         $env:QF_JAVA_URL='http://127.0.0.1:38421'
         $Web=Start-Process $Python -WindowStyle Hidden -WorkingDirectory $Root -PassThru -ArgumentList '-B scripts/serve_web.py' -RedirectStandardError "$Dir\web.log"
         Wait-Day21Port $Web 35422
-        Write-Host 'Day 22: http://127.0.0.1:35422/clinic/referrals'
+        Write-Host 'Week 5: http://127.0.0.1:35422/clinic/referrals'
         Read-Host 'Press Enter to stop the isolated demo'
     } else {
         & $Python -B $Check api --db $Db
