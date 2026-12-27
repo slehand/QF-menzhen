@@ -102,9 +102,9 @@ try {
     if ($LASTEXITCODE) { throw 'V3.0 migration failed.' }
     & $Mysql @DbArgs $env:QF_DB_NAME -e "SOURCE $BaseSql/qf_week4.sql"
     if ($LASTEXITCODE) { throw 'V4.0 migration failed.' }
-    foreach ($sql in @('qf_week5.sql','qf_week5_map.sql')) {
+    foreach ($sql in @('qf_week5.sql','qf_week5_map.sql','qf_week6.sql')) {
         & $Mysql @DbArgs $env:QF_DB_NAME -e "SOURCE $BaseSql/$sql"
-        if ($LASTEXITCODE) { throw "V5.0 migration failed for $sql" }
+        if ($LASTEXITCODE) { throw "Incremental migration failed for $sql" }
     }
 } finally {
     if ($env:QF_DB_PASSWORD) { Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue }

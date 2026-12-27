@@ -64,9 +64,12 @@
           </el-table-column>
         </el-table>
       </el-tab-pane>
+      <el-tab-pane label="到场办理" name="arrivals">
+        <Arrivals v-if="tab==='arrivals'" ref="arrivals" :patient="patient" :receiver="receiver" :appointment="linked" :focus="arrivalFocus" />
+      </el-tab-pane>
       <el-tab-pane label="检查申请与组合预约" name="exams">
         <el-tag v-if="linked" closable @close="reset">原预约 {{original?.number || linked}}</el-tag>
-        <Exams v-if="tab==='exams'" ref="exams" :desk="desk" :patient="patient" :receiver="receiver" :appointment="linked" />
+        <Exams @arrival="openArrival" v-if="tab==='exams'" ref="exams" :desk="desk" :patient="patient" :receiver="receiver" :appointment="linked" />
       </el-tab-pane>
       <el-tab-pane v-if="editable" label="检查资源管理" name="resources">
         <Resources v-if="tab==='resources'" ref="resources" :campuses="campuses"/>
@@ -89,7 +92,7 @@
         <el-descriptions-item v-if="detail.receiver" label="接收岗">{{detail.receiver}} · {{dateText(detail.decided_at)}}</el-descriptions-item>
         <el-descriptions-item v-if="detail.reason" label="拒收原因">{{detail.reason}}</el-descriptions-item>
       </el-descriptions>
-      <template #footer><el-button @click="detailOpen=false">关闭</el-button></template>
+      <template #footer><el-button v-if="detail?.status==='ACCEPTED'" type="primary" @click="openArrival(detail.referral_no)">到场办理</el-button><el-button @click="detailOpen=false">关闭</el-button></template>
     </el-dialog>
 
     <el-dialog v-model="confirmOpen" :title="labels[plan.action]+' · 操作预览'" width="min(540px,96vw)" :close-on-click-modal="false">
@@ -116,6 +119,7 @@ import useUserStore from '@/store/modules/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { clinicRequest } from '@/api/clinic'
 import Catalog from './Catalog.vue'
+import Arrivals from './Arrivals.vue'
 import Exams from './Exams.vue'
 import Resources from './Resources.vue'
 import { request } from './request'
@@ -151,6 +155,12 @@ const next={WAIT_PATIENT:'患者核对并确认',SUBMITTED:'目标院区处理',
 const labels={create:'登记转介',confirm:'确认转介',withdraw:'撤回',accept:'接收',reject:'拒收'}
 const outcome={create:'WAIT_PATIENT',confirm:'SUBMITTED',accept:'ACCEPTED',reject:'REJECTED',withdraw:'WITHDRAWN'}
 const tab=ref('list'), busy=ref(false), saving=ref(false), error=ref(''), receipt=ref('')
+const arrivals=ref(), arrivalFocus=ref('')
+function openArrival(no) {
+  detailOpen.value=false
+  arrivalFocus.value=no
+  tab.value='arrivals'
+}
 const exams=ref(), resources=ref()
 const rows=ref([]), catalog=ref([]), campuses=ref([]), appointments=ref([])
 const appointment=ref(), service=ref(), linked=ref(), filters=ref({}), applied=ref('')
@@ -169,6 +179,7 @@ function actions(row) {
   return options
 }
 async function load() {
+  if (tab.value==='arrivals' && arrivals.value) return arrivals.value.load()
   if (tab.value==='exams' && exams.value) return exams.value.load()
   if (tab.value==='resources' && resources.value) return resources.value.load()
   busy.value=true

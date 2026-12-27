@@ -89,6 +89,7 @@
       <el-alert v-if="action==='release'" type="warning" :closable="false" title="释放后这三个资源可供其他患者预约，原挂号保持不变。"/>
     </template>
     <template #footer>
+      <el-button v-if="action==='detail' && detail?.status==='CONFIRMED'" type="primary" @click="emit('arrival',detail.booking_no)">到场办理</el-button>
       <el-button :disabled="saving" @click="open=false">关闭</el-button>
       <el-button v-if="action==='hold'" :disabled="saving" @click="action='choose'; message=''">重新选择</el-button>
       <el-button v-if="action!=='detail'" :loading="saving" :type="action==='release'?'danger':'primary'" @click="submit">{{buttons[action]}}</el-button>
@@ -97,6 +98,7 @@
 </template>
 
 <script setup>
+const emit=defineEmits(['arrival'])
 import { ElMessageBox } from 'element-plus'
 import { clinicRequest } from '@/api/clinic'
 import { request,kinds,period } from './request'

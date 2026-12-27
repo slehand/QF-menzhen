@@ -40,6 +40,7 @@ sql "$QF_DB_NAME" < source/backend/sql/qf_week3.sql
 sql "$QF_DB_NAME" < source/backend/sql/qf_week4.sql
 sql "$QF_DB_NAME" < source/backend/sql/qf_week5.sql
 sql "$QF_DB_NAME" < source/backend/sql/qf_week5_map.sql
+sql "$QF_DB_NAME" < source/backend/sql/qf_week6.sql
 python="${QF_PYTHON:-python3.13}"
 "$python" -c 'import sys; assert sys.version_info[:2] == (3,13)'
 if [[ ! -x "$run/venv/bin/python" ]]; then "$python" -m venv "$run/venv"; fi

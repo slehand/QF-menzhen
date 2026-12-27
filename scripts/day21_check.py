@@ -24,7 +24,7 @@ def sql(statement, create=False):
 
 
 def migrate():
-    for name in ['qf_week5.sql', 'qf_week5_map.sql']:
+    for name in ['qf_week5.sql', 'qf_week5_map.sql', 'qf_week6.sql']:
         sql((sql_dir / name).read_text('utf-8-sig'))
 
 

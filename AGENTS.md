@@ -1,7 +1,7 @@
 # 青枫门诊课设开发约定
 
 - 仓库根目录为 E:\课设\QF_agent。按大学课设规模增量开发，沿用若依、Vue 和离线 Agent。
-- 开始前检查 git status -sb 和 git branch。开发只在 week5，保留 main、baseline-v4、v4.0，不改写历史。按 Day 21–25 顺序实施，每天验证通过后单独提交并汇报。未经要求不推送。
+- 开始前检查 git status -sb 和 git branch。第六周只在从 baseline-v5 创建的 week6 开发，保留 main、baseline-v4、baseline-v5、v4.0、v5.0，不改写历史。按 Day 26–30 顺序实施，每天验证通过后单独提交并汇报。每天汇报后等确认再进入下一天。未经要求不推送。
 - Windows 入口为 start_all.bat / scripts\start_windows.ps1。保留 %LOCALAPPDATA%\qf_clinic_run 指向 .runtime 的英文目录联接和 MySQL、Redis 的路径处理。不要直接用中文数据路径替代。
 - MySQL 8.0.33 端口 33306，库 qf_clinic。Redis 7.4.11 端口 36379。FastAPI 38081 使用 .runtime\python\python.exe（3.13）。若依 Spring Boot 3 使用 JDK 21，端口 38080。Vue 端口 35173。
 - 在仓库根目录用 PowerShell 构建，使用绝对路径指向 .runtime/maven，避免 -f 改变缓存位置。

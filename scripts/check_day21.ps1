@@ -1,6 +1,7 @@
 # Run from a Windows development checkout after building ruoyi-admin.
-param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8,[switch]$Week5Test)
+param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8,[switch]$Week5Test,[switch]$ArrivalTest,[switch]$ArrivalPageTest)
 $ErrorActionPreference='Stop'
+if ($ArrivalPageTest) { $ArrivalTest=$true }
 $Root=Split-Path -Parent $PSScriptRoot
 $Run=Join-Path $Root '.runtime'
 $Link=Join-Path $env:LOCALAPPDATA 'qf_clinic_run'
@@ -34,7 +35,7 @@ foreach ($port in 33421,36421,38421) {
     if (Test-Day21Port $port) { throw "Test port $port already occupied." }
 }
 try {
-    if ($PageDemo -and (Test-Day21Port 35422)) { throw 'Demo port 35422 already occupied.' }
+    if (($PageDemo -or $ArrivalPageTest) -and (Test-Day21Port 35422)) { throw 'Demo port 35422 already occupied.' }
     if (!(Test-Path "$Dir\data\mysql")) {
         & mysqld --no-defaults --initialize-insecure "--datadir=$Dir\data"
         if ($LASTEXITCODE) { throw 'Test MySQL initialization failed.' }
@@ -63,17 +64,21 @@ try {
         if ($HoldSeconds -gt 0) { $env:QF_EXAM_HOLD_SECONDS=[string]$HoldSeconds }
         $Check=Join-Path $PSScriptRoot 'day23_check.py'
     }
+    if ($ArrivalTest) { $Check=Join-Path $PSScriptRoot 'day26_check.py' }
     $secret=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
     $Backend=Start-Process (Get-Command java).Source -WindowStyle Hidden -WorkingDirectory $Dir -PassThru -RedirectStandardOutput "$Dir\java.log" -RedirectStandardError "$Dir\java.err" -ArgumentList "-Duser.timezone=Asia/Shanghai -DQF_TOKEN_SECRET=$secret -DQF_DB_PORT=33421 -DQF_DB_NAME=$Db -DQF_REDIS_PORT=36421 -DQF_JAVA_PORT=38421 -DQF_OPERATIONS_ENABLED=false -jar test.jar --spring.profiles.active=druid,clinic"
     Wait-Day21Port $Backend 38421
-    if ($PageDemo) {
+    if ($PageDemo -or $ArrivalPageTest) {
         $env:QF_WEB_PORT='35422'
         $env:QF_JAVA_URL='http://127.0.0.1:38421'
         $Web=Start-Process $Python -WindowStyle Hidden -WorkingDirectory $Root -PassThru -ArgumentList '-B scripts/serve_web.py' -RedirectStandardError "$Dir\web.log"
         Wait-Day21Port $Web 35422
-        Write-Host 'Week 5: http://127.0.0.1:35422/clinic/referrals'
+    }
+    if ($PageDemo) {
+        Write-Host 'Clinic: http://127.0.0.1:35422/clinic/referrals'
         Read-Host 'Press Enter to stop the isolated demo'
     } else {
+        $env:QF_TEST_ARRIVAL_PAGE=[string][bool]$ArrivalPageTest
         & $Python -B $Check api --db $Db
         if ($LASTEXITCODE) { throw 'API checks failed.' }
     }
