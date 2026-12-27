@@ -1,5 +1,5 @@
 # Run from a Windows development checkout after building ruoyi-admin.
-param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8)
+param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8,[switch]$Week5Test)
 $ErrorActionPreference='Stop'
 $Root=Split-Path -Parent $PSScriptRoot
 $Run=Join-Path $Root '.runtime'
@@ -47,7 +47,7 @@ try {
     & $Python -B $Check setup --db $Db
     if ($LASTEXITCODE) { throw 'Migration checks failed.' }
     Copy-Item $Jar "$Dir\test.jar" -Force
-    if ($PageDemo -or $AgentTest) {
+    if ($PageDemo -or $AgentTest -or $Week5Test) {
         if (Test-Day21Port 38424) { throw 'Agent test port 38424 already occupied.' }
         $env:QF_BRIDGE_SECRET=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
         $env:QF_JAVA_URL='http://127.0.0.1:38421'
@@ -57,6 +57,7 @@ try {
         $Agent=Start-Process $Python -WindowStyle Hidden -WorkingDirectory $Root -PassThru -RedirectStandardError "$Dir\agent.log" -ArgumentList '-B -m uvicorn --app-dir source/agent main:app --host 127.0.0.1 --port 38424'
         Wait-Day21Port $Agent 38424
         if ($AgentTest) { $Check=Join-Path $PSScriptRoot 'day24_check.py' }
+        if ($Week5Test) { $Check=Join-Path $PSScriptRoot 'day25_check.py' }
     }
     if ($ExamTest -and !$PageDemo) {
         if ($HoldSeconds -gt 0) { $env:QF_EXAM_HOLD_SECONDS=[string]$HoldSeconds }

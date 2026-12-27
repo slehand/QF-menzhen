@@ -146,6 +146,8 @@ insert into qf_exam_request(id,request_no,referral_id,item_name,created_by)
 commit;
 """)
 race_slots = [s['id'] for s in options[3:6]]
+race_query = 'select id,held,booked from qf_resource_slot where id in ('+','.join(map(str,race_slots))+') order by id'
+race_before = sql(race_query)
 commands = [command(preview(10001+i,race_slots)) for i in range(100)]
 
 
@@ -165,9 +167,12 @@ assert sql('select count(*),sum(held),sum(booked) from qf_resource_slot where id
 winner = next(row['result'] for row,ms in results if row['code']=='HELD')
 detail = call('desk','exam-bookings/'+str(winner['business_id']))
 assert len(detail['items'])==3
+race_held = sql(race_query)
 call('desk','exam-bookings/'+str(winner['business_id'])+'/release',
      dict(preview_id=detail['preview_id'],expected_version=1,request_id=rid()))
 assert stock()==before[1]
+print('Race receipt', winner['booking_no'], winner['trace_id'], 'before / held / released',
+      repr(race_before), repr(race_held), repr(sql(race_query)))
 print('PASS one bundle, three holds, no oversell, released after race')
 
 # Management validates overlapping intervals and changes after a preview invalidate it.

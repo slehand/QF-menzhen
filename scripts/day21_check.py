@@ -48,6 +48,7 @@ if opt.mode == 'setup':
     migrate()
     migrate()
     assert legacy() == before
+    print('V4 before / after (id status patient schedule, remaining total)', repr(before), repr(legacy()))
     assert sql("select count(*) from qf_week5_source") == '3'
     assert sql("select error_code from qf_week5_error order by line_no").split() == [
         'DUPLICATE_SOURCE', 'MISSING_LINK', 'OUT_OF_SCOPE']
