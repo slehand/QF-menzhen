@@ -1,5 +1,5 @@
 # Run from a Windows development checkout after building ruoyi-admin.
-param([switch]$PageDemo,[switch]$ExamTest,[int]$HoldSeconds=8)
+param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8)
 $ErrorActionPreference='Stop'
 $Root=Split-Path -Parent $PSScriptRoot
 $Run=Join-Path $Root '.runtime'
@@ -15,7 +15,7 @@ if (!(Test-Path $Link) -or (Get-Item $Link).Target -ne $Run) {
 $Dir=Join-Path $Link 'd21'
 New-Item -ItemType Directory -Force $Dir | Out-Null
 $Db='qf_day21_'+[guid]::NewGuid().ToString('N').Substring(0,10)
-$Mysql=$Cache=$Backend=$Web=$null
+$Mysql=$Cache=$Backend=$Web=$Agent=$null
 function Test-Day21Port([int]$Port) {
     $client=[Net.Sockets.TcpClient]::new()
     try { return $client.ConnectAsync('127.0.0.1',$Port).Wait(250) -and $client.Connected }
@@ -47,6 +47,17 @@ try {
     & $Python -B $Check setup --db $Db
     if ($LASTEXITCODE) { throw 'Migration checks failed.' }
     Copy-Item $Jar "$Dir\test.jar" -Force
+    if ($PageDemo -or $AgentTest) {
+        if (Test-Day21Port 38424) { throw 'Agent test port 38424 already occupied.' }
+        $env:QF_BRIDGE_SECRET=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
+        $env:QF_JAVA_URL='http://127.0.0.1:38421'
+        $env:QF_AI_URL='http://127.0.0.1:38424'
+        $env:QF_AGENT_DATA=Join-Path $Dir $Db
+        $env:DEEPSEEK_API_KEY=''
+        $Agent=Start-Process $Python -WindowStyle Hidden -WorkingDirectory $Root -PassThru -RedirectStandardError "$Dir\agent.log" -ArgumentList '-B -m uvicorn --app-dir source/agent main:app --host 127.0.0.1 --port 38424'
+        Wait-Day21Port $Agent 38424
+        if ($AgentTest) { $Check=Join-Path $PSScriptRoot 'day24_check.py' }
+    }
     if ($ExamTest -and !$PageDemo) {
         if ($HoldSeconds -gt 0) { $env:QF_EXAM_HOLD_SECONDS=[string]$HoldSeconds }
         $Check=Join-Path $PSScriptRoot 'day23_check.py'
@@ -66,6 +77,7 @@ try {
         if ($LASTEXITCODE) { throw 'API checks failed.' }
     }
 } finally {
+    if ($Agent -and !$Agent.HasExited) { $Agent.Kill(); $Agent.WaitForExit() }
     if ($Web -and !$Web.HasExited) { $Web.Kill(); $Web.WaitForExit() }
     if ($Backend -and !$Backend.HasExited) { $Backend.Kill(); $Backend.WaitForExit() }
     if ($Cache -and !$Cache.HasExited) {

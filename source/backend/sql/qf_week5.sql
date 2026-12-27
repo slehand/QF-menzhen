@@ -167,3 +167,20 @@ INSERT IGNORE INTO qf_resource_slot(resource_id,begins,ends,capacity)
  WHERE e.name IN ('模拟设备 01','检查室 01','服务人员 01')
  AND NOT EXISTS (SELECT 1 FROM qf_resource_slot s WHERE s.resource_id=e.id
  AND s.begins<TIMESTAMP(CURDATE()+INTERVAL 1 DAY,t.finishes) AND s.ends>TIMESTAMP(CURDATE()+INTERVAL 1 DAY,t.starts));
+
+-- Day 24. A paper application can precede transfer acceptance. It is not a booking.
+CREATE TABLE IF NOT EXISTS qf_exam_intake (
+ request_no VARCHAR(40) PRIMARY KEY, appointment_id BIGINT NOT NULL, service_id BIGINT NOT NULL,
+ item_name VARCHAR(80) NOT NULL, created_by BIGINT NOT NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(appointment_id) REFERENCES qf_appointment(id), FOREIGN KEY(service_id) REFERENCES qf_campus_service(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS qf_referral_draft (
+ id BIGINT AUTO_INCREMENT PRIMARY KEY, draft_no VARCHAR(36) NOT NULL UNIQUE,
+ trace_id CHAR(20) NOT NULL UNIQUE, creator_id BIGINT NOT NULL, appointment_id BIGINT NOT NULL,
+ request_no VARCHAR(40) NOT NULL, service_id BIGINT NOT NULL, service_version INT NOT NULL,
+ snapshot JSON NOT NULL, evidence JSON NOT NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(appointment_id) REFERENCES qf_appointment(id), FOREIGN KEY(service_id) REFERENCES qf_campus_service(id),
+ KEY(creator_id,created_at), KEY(appointment_id,request_no)
+) ENGINE=InnoDB;
+-- Receiver access to the assistant still requires per-referral and per-exam grants.
+INSERT IGNORE INTO sys_role_menu(role_id,menu_id) SELECT role_id,6001 FROM sys_role WHERE role_key='qf_receiver';

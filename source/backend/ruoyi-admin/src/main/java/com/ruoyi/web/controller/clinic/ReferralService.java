@@ -112,7 +112,7 @@ public class ReferralService {
     }
 
     // V4 has no appointment version. Include mutable source fields but not unrelated changes in remaining seats.
-    private Map<String,Object> source(long appointment,long service,boolean create,boolean lock) {
+    Map<String,Object> source(long appointment,long service,boolean create,boolean lock) {
         return source(appointment,service,create,lock,false);
     }
 

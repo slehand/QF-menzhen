@@ -34,7 +34,7 @@ public class ExamService {
     public record Input(Long referral_id,String request_no,String item_name,Long exam_id,List<Long> slot_ids,
                         String preview_id,Integer expected_version,String request_id,Boolean shared) {}
 
-    private String scope() {
+    String scope() {
         return "("+access.scope()+")"+(access.role("qf_receiver") ? " AND x.shared=1" : "");
     }
 
@@ -114,6 +114,12 @@ public class ExamService {
             " FOR UPDATE",i.referral_id()).stream().findFirst().orElseThrow(ExamService::denied);
         need("ACCEPTED".equals(r.get("status")),"仅可登记已接收的转介。");
         referrals.examSource(r,true);
+        var papers=db.queryForList("SELECT * FROM qf_exam_intake WHERE request_no=?",i.request_no());
+        if (!papers.isEmpty()) {
+            var paper=papers.get(0);
+            need(num(paper,"appointment_id")==num(r,"appointment_id") && num(paper,"service_id")==num(r,"service_id")
+                && paper.get("item_name").equals(i.item_name().trim()),"人工申请与原挂号、服务或项目不一致。");
+        }
         db.update("INSERT INTO qf_exam_request(request_no,referral_id,item_name,created_by) VALUES(?,?,?,?)",
             i.request_no(),i.referral_id(),i.item_name().trim(),actor);
         long id=coord.count("SELECT id FROM qf_exam_request WHERE request_no=?",i.request_no());
@@ -163,7 +169,7 @@ public class ExamService {
         return rows;
     }
 
-    private void checkTime(Map<String,Object> x,LocalDateTime start,LocalDateTime end,long exclude) {
+    void checkTime(Map<String,Object> x,LocalDateTime start,LocalDateTime end,long exclude) {
         if (coord.count("""
             SELECT COUNT(*) FROM qf_service_window WHERE service_id=? AND active AND begins<=TIME(?) AND ends>=TIME(?)
             """,x.get("service_id"),start,end)==0) throw fail("OUTSIDE_WINDOW","不在服务受理时段内。");

@@ -109,7 +109,7 @@ def run_turn(turn, identity):
     graph = app.state.graph
     settings = config(sid, identity)
     request = {"action": turn.action, "message": redact(turn.message), "confirmation": turn.confirmation,
-               "share_with_deepseek": turn.shareWithDeepSeek, "request_id": rid}
+               "share_with_deepseek": turn.shareWithDeepSeek, "request_id": rid, "trace_id":trace}
     with LOCKS[hash((user, sid)) % len(LOCKS)], database() as db:
         cached = db.execute("SELECT event_json FROM turns WHERE user_id=? AND session=? AND request_id=?",
                             (user, sid, rid)).fetchone()
@@ -132,6 +132,7 @@ def run_turn(turn, identity):
         tools = [e["data"]["table"] for e in records if e["type"] == "query"]
         tools += [e["data"]["action"] + "_PREVIEW" for e in records if e["type"] == "preview"]
         tools += [e["data"]["status"] + "_RECEIPT" for e in records if e["type"] == "receipt"]
+        tools += [tool for e in records if e["type"] == "collaboration" for tool in e["data"]["tools"]]
         saved_at = datetime.now(ZH).isoformat(timespec="seconds")
         message = request["message"] or ("确认办理" if turn.action == "confirm" else "放弃办理")
         db.execute("INSERT INTO turns VALUES (?,?,?,?,?,?,?)",

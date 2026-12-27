@@ -16,7 +16,15 @@
             <el-option v-for="s in available" :key="s.id" :value="s.id" :label="s.campus+' · '+s.name+' · '+s.doctor" />
           </el-select>
           <el-button type="primary" icon="Plus" :disabled="!service || original?.status!=='BOOKED'" @click="preview('create')">登记转介</el-button>
+          <el-button :disabled="!service || original?.status!=='BOOKED'" @click="paperOpen=true">登记纸质申请</el-button>
+          <el-button @click="readDraft()">查草稿</el-button>
         </div>
+        <el-dialog v-model="paperOpen" title="转介前登记纸质检查申请" width="min(480px,95vw)">
+          <p>仅按现有纸质申请录入，供助手核对，不创建预约。</p>
+          <el-input v-model.trim="paperNo" placeholder="申请号，例如 EX-001" maxlength="40"/>
+          <el-input v-model.trim="paperItem" placeholder="纸质申请上的检查项目" maxlength="80"/>
+          <template #footer><el-button type="primary" @click="savePaper">保存申请依据</el-button></template>
+        </el-dialog>
         <div class="toolbar">
           <el-select v-model="filters.campus_id" clearable placeholder="目标院区" style="width:155px">
             <el-option v-for="c in campuses" :key="c.id" :value="c.id" :label="c.name" />
@@ -105,6 +113,7 @@
 
 <script setup>
 import useUserStore from '@/store/modules/user'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import { clinicRequest } from '@/api/clinic'
 import Catalog from './Catalog.vue'
 import Exams from './Exams.vue'
@@ -112,6 +121,28 @@ import Resources from './Resources.vue'
 import { request } from './request'
 
 const user=useUserStore(), route=useRoute(), router=useRouter()
+const paperOpen=ref(false),paperNo=ref(''),paperItem=ref('')
+async function savePaper() {
+  try {
+    await request('/exam-intakes',{appointment_id:appointment.value,service_id:service.value,request_no:paperNo.value,item_name:paperItem.value})
+    receipt.value='已登记 '+paperNo.value+'，可在门诊智能助手中核对或草拟转介。'
+    paperOpen.value=false
+    paperNo.value=paperItem.value=''
+  } catch(e) { ElMessage.error(e.message) }
+}
+async function readDraft(no) {
+  try {
+    if (!no) no=(await ElMessageBox.prompt('请输入草稿号','核对草稿')).value?.trim()
+    if (!/^DF[a-f0-9]{32}$/.test(no)) throw new Error('请核对草稿号')
+    const d=await request('/referral-drafts/'+no)
+    if (!appointments.value.some(a=>a.id===d.appointment_id) || !catalog.value.some(s=>s.id===d.service_id && s.active))
+      throw new Error('原预约或服务版本已变化，请重新核对。')
+    linked.value=appointment.value=d.appointment_id
+    service.value=d.service_id
+    receipt.value='草稿 '+no+' · '+d.request_no+' · '+d.item_name+' · '+d.desired+'，请前台核对后另行登记。'
+    await search()
+  } catch(e) { if(e.message) ElMessage.error(e.message) }
+}
 const desk=user.roles.includes('qf_desk'), patient=user.roles.includes('qf_patient'), receiver=user.roles.includes('qf_receiver')
 const editable=desk && user.permissions.includes('clinic:catalog')
 const states={WAIT_PATIENT:'待患者确认',SUBMITTED:'待院区接收',ACCEPTED:'已接收',REJECTED:'已拒收',WITHDRAWN:'已撤回'}
@@ -151,6 +182,7 @@ async function load() {
     if (!available.value.some(s=>s.id===service.value)) service.value=null
     await search()
     if (route.query.referral) await show(Number(route.query.referral))
+    if (desk && route.query.draft) await readDraft(route.query.draft)
   } catch(e) { error.value=e.message }
   finally { busy.value=false }
 }
@@ -167,7 +199,8 @@ async function search() {
 }
 function reset() {
   filters.value={}
-  if (linked.value || route.query.referral) router.replace({path:route.path})
+  if (route.query.appointment || route.query.draft || route.query.referral) router.replace({path:route.path})
+  else if (linked.value) { linked.value=appointment.value=service.value=null; search() }
   else search()
 }
 async function show(id) {

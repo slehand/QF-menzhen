@@ -57,6 +57,23 @@
                     <p>{{ slot(item.data) }} · {{ item.data.quantity }} 人 · ￥{{ Number(item.data.fee).toFixed(2) }}</p>
                     <small v-if="item.data.number">{{ item.data.number }}</small>
                   </div>
+                  <div v-else-if="item.type === 'collaboration'" class="action-card">
+                    <strong>{{ item.data.draft_no ? '转介草稿 · 未提交' : '跨院区协作核对' }}</strong>
+                    <p v-if="item.data.draft_no">{{ item.data.draft_no }}<br>{{item.data.reason}}</p>
+                    <template v-if="item.data.source">
+                      <p>原挂号 {{item.data.source.appointment_no}} · {{item.data.source.visit}}</p>
+                      <p>申请 {{item.data.source.request_no}} · {{item.data.source.item_name}}</p>
+                      <p>{{item.data.source.campus}} · {{item.data.source.service}} v{{item.data.source.service_version}}</p>
+                      <p>{{item.data.source.conditions}}</p>
+                      <p v-if="item.data.source.desired">意向 {{item.data.source.desired.replace('T',' ')}} · 完整组合时段 {{item.data.source.complete_windows}} 个</p>
+                    </template>
+                    <p v-for="issue in item.data.missing" :key="issue" class="warning">待补充 · {{issue}}</p>
+                    <p v-for="issue in item.data.conflicts" :key="issue" class="warning">待复核 · {{issue}}</p>
+                    <p>{{item.data.next}}</p>
+                    <small>{{item.data.boundary}}<br>追踪号 {{item.data.trace_id}}</small>
+                    <router-link v-if="item.data.draft_no && user.roles.includes('qf_desk')" class="link"
+                      :to="{path:'/clinic/referrals',query:{draft:item.data.draft_no}}">前往前台核对草稿</router-link>
+                  </div>
                   <div v-else-if="item.type === 'coord_status'" class="action-card">
                     <strong>处置单 {{ item.data.business_id }} · {{ coordinationLabel(item.data.status) }}</strong>
                     <p v-if="item.data.task_id">人工待办号 {{ item.data.task_id }}</p>
@@ -137,6 +154,7 @@ const busy = ref(false)
 let controller
 
 const options = [
+  { label: '跨院区转介', text: '跨院区转介需要什么材料？', icon: '↗' },
   { label: '查全科号源', text: '查明天全科号源', icon: '▦' },
   { label: '儿科就诊流程', text: '儿科首次就诊怎么报到？', icon: '◎' },
   { label: '查看本人预约', text: '查看我的预约', icon: '▤', role: 'qf_patient' },

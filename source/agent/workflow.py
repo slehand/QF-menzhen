@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 import deepseek_qa
+import referral
 from langchain_core.runnables import RunnableConfig, RunnableLambda
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
@@ -59,6 +60,7 @@ class State(TypedDict, total=False):
     knowledge_context: dict
     crowd_department: str | None
     coord_context: dict
+    referral_context: dict
 
 
 class ToolFailure(Exception):
@@ -168,7 +170,9 @@ def make_graph(checkpointer):
         focus = knowledge_focus(text)
         path = "knowledge"
         action = req.get("action", "message")
-        if guard:
+        if action=="message" and referral.matches(text,state.get("intent")=="referral"):
+            path = "referral"
+        elif guard:
             path = "guardrail"
         elif action == "dismiss" or text in REJECT_WORDS:
             path = "dismiss"
@@ -214,7 +218,8 @@ def make_graph(checkpointer):
             return {"request": req, "route": "guardrail", "intent": path, "guard": "PATIENT_REQUIRED", "events": []}
         if path == "batches" and not roles.intersection({"qf_desk", "admin"}):
             return {"request": req, "route": "guardrail", "intent": path, "guard": "PHARMACY_FORBIDDEN", "events": []}
-        return {"request": req, "route": path, "intent": path, "guard": guard, "events": []}
+        return {"request": req, "route": path, "intent": path, "guard": guard, "events": [],
+                "referral_context":state.get("referral_context",{}) if path=="referral" and state.get("intent")=="referral" else {}}
 
     def dispatch(state, config: RunnableConfig):
         req, path = state["request"], state["route"]
@@ -225,6 +230,12 @@ def make_graph(checkpointer):
         message = req.get("message", "")
         roles = set(config["configurable"]["roles"])
         try:
+            if path=="referral":
+                # Route before legacy confirmation and void tools. No booking operation in this branch.
+                if state.get("guard"):
+                    return {**out,"draft":{},"referral_context":{},"events":[event("refusal",code=state["guard"],
+                        text="不能越权、代为审批或进行临床判断。仅可使用授权资料核对并草拟转介。")]}
+                return referral.dispatch(state,config,call_java,event,ToolFailure,slots)
             if path.startswith("coord_") or (path in {"confirm","dismiss"} and
                 ((old or {}).get("action") == "REBOOK" or
                  (not old and req.get("confirmation") and
@@ -390,7 +401,7 @@ def general_reply(request):
 
 
 def checked_events(events):
-    allowed = {"text", "refusal", "citation", "query", "preview", "receipt", "error", "coord_status"}
+    allowed = {"text", "refusal", "citation", "query", "preview", "receipt", "error", "coord_status", "collaboration"}
     for record in events:
         kind, data = record["type"], record["data"]
         if kind not in allowed or not isinstance(data, dict):

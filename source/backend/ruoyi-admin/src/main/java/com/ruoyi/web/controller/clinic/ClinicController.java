@@ -32,6 +32,7 @@ import java.util.Map;
 @RequestMapping("/clinic")
 public class ClinicController {
     private final ClinicService service;
+    private final ReferralDraftService drafts;
     private final ObjectMapper json;
     private final String aiUrl;
     private final String bridgeSecret;
@@ -42,14 +43,39 @@ public class ClinicController {
     public record Confirmation(String sessionId, String confirmation) {}
     public record Session(String sessionId) {}
 
-    public ClinicController(ClinicService service, ObjectMapper json,
+    public ClinicController(ClinicService service, ObjectMapper json, ReferralDraftService drafts,
             @Value("${qf.ai-url:http://127.0.0.1:38081}") String aiUrl,
             @Value("${qf.bridge-secret:}") String bridgeSecret) {
         this.service = service;
+        this.drafts = drafts;
         this.json = json;
         this.aiUrl = aiUrl;
         this.bridgeSecret = bridgeSecret;
     }
+
+    @PostMapping("/exam-intakes")
+    @PreAuthorize("@ss.hasRole('qf_desk')")
+    public Object intake(@RequestBody ReferralDraftService.Paper paper) { return drafts.intake(paper); }
+
+    @PostMapping("/referral-drafts/validate")
+    @PreAuthorize("@ss.hasPermi('clinic:chat')")
+    public Object evidence(@RequestHeader(value="X-Clinic-Bridge",defaultValue="") String secret,
+                           @RequestBody ReferralDraftService.Input input) {
+        verifyBridge(secret);
+        return drafts.validate(input);
+    }
+
+    @PostMapping("/referral-drafts")
+    @PreAuthorize("@ss.hasPermi('clinic:chat')")
+    public Object draft(@RequestHeader(value="X-Clinic-Bridge",defaultValue="") String secret,
+                        @RequestBody ReferralDraftService.Input input) {
+        verifyBridge(secret);
+        return drafts.save(input);
+    }
+
+    @GetMapping("/referral-drafts/{no}")
+    @PreAuthorize("@ss.hasPermi('clinic:chat')")
+    public Object draft(@PathVariable String no) { return drafts.detail(no); }
 
     @GetMapping("/schedules")
     @PreAuthorize("@ss.hasPermi('clinic:chat')")
@@ -233,7 +259,7 @@ public class ClinicController {
 
     @ExceptionHandler(ClinicService.Failure.class)
     public ResponseEntity<Map<String,String>> failure(ClinicService.Failure e) {
-        HttpStatus status = "BRIDGE_DENIED".equals(e.code) ? HttpStatus.FORBIDDEN
+        HttpStatus status = ("BRIDGE_DENIED".equals(e.code) || "NO_PERMISSION".equals(e.code)) ? HttpStatus.FORBIDDEN
             : "AI_UNCONFIGURED".equals(e.code) ? HttpStatus.SERVICE_UNAVAILABLE : HttpStatus.CONFLICT;
         return ResponseEntity.status(status).body(Map.of("code",e.code,"message",e.getMessage()));
     }
