@@ -1,0 +1,15 @@
+.runtime/
+.acl-recovery/
+__MACOSX/
+node_modules/
+.env
+__pycache__/
+*.py[cod]
+tmp/
+target/
+dist/
+*.log
+*.zip
+*.mp4
+*.jar
+deploy/web/

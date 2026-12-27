@@ -1,0 +1,49 @@
+server:
+  address: 127.0.0.1
+  port: ${QF_JAVA_PORT:38080}
+  tomcat:
+    threads:
+      min-spare: 12
+      max: 180
+spring:
+  mvc:
+    async:
+      request-timeout: 45000
+  devtools:
+    restart:
+      enabled: false
+  data:
+    redis:
+      host: ${QF_REDIS_HOST:127.0.0.1}
+      port: ${QF_REDIS_PORT:36379}
+      password: ${QF_REDIS_PASSWORD:}
+  datasource:
+    druid:
+      master:
+        url: jdbc:mysql://${QF_DB_HOST:127.0.0.1}:${QF_DB_PORT:33306}/${QF_DB_NAME:qf_clinic}?characterEncoding=utf8&serverTimezone=Asia%2FShanghai&allowPublicKeyRetrieval=true&useSSL=false
+        username: ${QF_DB_USER:root}
+        password: ${QF_DB_PASSWORD:}
+      initialSize: 3
+      minIdle: 3
+      maxActive: 48
+      stat-view-servlet:
+        enabled: false
+ruoyi:
+  name: 青枫门诊
+  profile: ${QF_HOME:.}/.runtime/uploads
+qf:
+  operations:
+    enabled: ${QF_OPERATIONS_ENABLED:true}
+    simulation: ${QF_NOTICE_SIMULATION:true}
+    interval-ms: ${QF_NOTICE_INTERVAL_MS:15000}
+  coordination:
+    enabled: ${QF_COORDINATION_ENABLED:true}
+    rule-version: ${QF_RULE_VERSION:OCMS-2026-12-V3}
+  ai-url: ${QF_AI_URL:http://127.0.0.1:38081}
+  bridge-secret: ${QF_BRIDGE_SECRET:}
+  confirmation-seconds: ${QF_CONFIRMATION_SECONDS:180}
+token:
+  secret: ${QF_TOKEN_SECRET}
+logging:
+  level:
+    com.ruoyi: info

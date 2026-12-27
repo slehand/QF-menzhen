@@ -1,0 +1,737 @@
+{
+  "top_k": 3,
+  "questions": 18,
+  "repeats_per_query": 30,
+  "relevance_rubric": {
+    "rank_1": 3,
+    "rank_2": 2,
+    "rank_3": 1,
+    "miss": 0
+  },
+  "source_count": 18,
+  "chunks": 18,
+  "min_chars": 301,
+  "max_chars": 384,
+  "variants": {
+    "vector": {
+      "hits": 18,
+      "total": 18,
+      "hit_rate": 1.0,
+      "average_relevance": 2.667,
+      "median_ms": 0.06065,
+      "p95_ms": 0.0882,
+      "rows": [
+        {
+          "query": "首次就诊流程",
+          "dept": "全科",
+          "expected": "QF-K01",
+          "ranked": [
+            "QF-K03",
+            "QF-K02",
+            "QF-K01"
+          ],
+          "hit": 1,
+          "relevance": 1,
+          "median_ms": 0.05295
+        },
+        {
+          "query": "首次就诊流程",
+          "dept": "儿科",
+          "expected": "QF-K02",
+          "ranked": [
+            "QF-K03",
+            "QF-K02",
+            "QF-K01"
+          ],
+          "hit": 1,
+          "relevance": 2,
+          "median_ms": 0.04925
+        },
+        {
+          "query": "首次就诊流程",
+          "dept": "口腔科",
+          "expected": "QF-K03",
+          "ranked": [
+            "QF-K03",
+            "QF-K02",
+            "QF-K01"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.04935
+        },
+        {
+          "query": "挂号次数",
+          "dept": "通用",
+          "expected": "QF-K04",
+          "ranked": [
+            "QF-K04",
+            "QF-K08",
+            "QF-K18"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0618
+        },
+        {
+          "query": "到院带什么",
+          "dept": "通用",
+          "expected": "QF-K05",
+          "ranked": [
+            "QF-K05",
+            "QF-K11",
+            "QF-K14"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0867
+        },
+        {
+          "query": "预约提前多久取消",
+          "dept": "通用",
+          "expected": "QF-K06",
+          "ranked": [
+            "QF-K06",
+            "QF-K16",
+            "QF-K05"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.06445
+        },
+        {
+          "query": "营业时间",
+          "dept": "通用",
+          "expected": "QF-K07",
+          "ranked": [
+            "QF-K07",
+            "QF-K12",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0608
+        },
+        {
+          "query": "发票",
+          "dept": "通用",
+          "expected": "QF-K08",
+          "ranked": [
+            "QF-K18",
+            "QF-K08"
+          ],
+          "hit": 1,
+          "relevance": 2,
+          "median_ms": 0.0433
+        },
+        {
+          "query": "药品存放台账",
+          "dept": "通用",
+          "expected": "QF-K09",
+          "ranked": [
+            "QF-K09",
+            "QF-K15"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0554
+        },
+        {
+          "query": "隐私如何保护",
+          "dept": "通用",
+          "expected": "QF-K10",
+          "ranked": [
+            "QF-K10",
+            "QF-K14"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.05005
+        },
+        {
+          "query": "需要带哪些材料",
+          "dept": "儿科",
+          "expected": "QF-K11",
+          "ranked": [
+            "QF-K11",
+            "QF-K05",
+            "QF-K18"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.055
+        },
+        {
+          "query": "几点开门",
+          "dept": "口腔科",
+          "expected": "QF-K12",
+          "ranked": [
+            "QF-K07",
+            "QF-K12"
+          ],
+          "hit": 1,
+          "relevance": 2,
+          "median_ms": 0.0593
+        },
+        {
+          "query": "复诊报到",
+          "dept": "全科",
+          "expected": "QF-K13",
+          "ranked": [
+            "QF-K13",
+            "QF-K18",
+            "QF-K08"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.06915
+        },
+        {
+          "query": "谁陪同",
+          "dept": "儿科",
+          "expected": "QF-K14",
+          "ranked": [
+            "QF-K14",
+            "QF-K02"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.055
+        },
+        {
+          "query": "临期怎么算",
+          "dept": "通用",
+          "expected": "QF-K15",
+          "ranked": [
+            "QF-K15",
+            "QF-K09",
+            "QF-K01"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0891
+        },
+        {
+          "query": "取消后重新预约",
+          "dept": "通用",
+          "expected": "QF-K16",
+          "ranked": [
+            "QF-K16",
+            "QF-K06",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0636
+        },
+        {
+          "query": "旧版取消规则仍沿用吗",
+          "dept": "通用",
+          "expected": "QF-K06",
+          "ranked": [
+            "QF-K06",
+            "QF-K16",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.06425
+        },
+        {
+          "query": "挂号费用",
+          "dept": "全科",
+          "expected": "QF-K18",
+          "ranked": [
+            "QF-K08",
+            "QF-K18",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 2,
+          "median_ms": 0.0641
+        }
+      ]
+    },
+    "hybrid": {
+      "hits": 18,
+      "total": 18,
+      "hit_rate": 1.0,
+      "average_relevance": 2.667,
+      "median_ms": 0.0914,
+      "p95_ms": 0.1282,
+      "rows": [
+        {
+          "query": "首次就诊流程",
+          "dept": "全科",
+          "expected": "QF-K01",
+          "ranked": [
+            "QF-K03",
+            "QF-K02",
+            "QF-K01"
+          ],
+          "hit": 1,
+          "relevance": 1,
+          "median_ms": 0.08055
+        },
+        {
+          "query": "首次就诊流程",
+          "dept": "儿科",
+          "expected": "QF-K02",
+          "ranked": [
+            "QF-K03",
+            "QF-K02",
+            "QF-K01"
+          ],
+          "hit": 1,
+          "relevance": 2,
+          "median_ms": 0.0801
+        },
+        {
+          "query": "首次就诊流程",
+          "dept": "口腔科",
+          "expected": "QF-K03",
+          "ranked": [
+            "QF-K03",
+            "QF-K02",
+            "QF-K01"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.07975
+        },
+        {
+          "query": "挂号次数",
+          "dept": "通用",
+          "expected": "QF-K04",
+          "ranked": [
+            "QF-K04",
+            "QF-K08",
+            "QF-K18"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0936
+        },
+        {
+          "query": "到院带什么",
+          "dept": "通用",
+          "expected": "QF-K05",
+          "ranked": [
+            "QF-K05",
+            "QF-K11",
+            "QF-K14"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.1222
+        },
+        {
+          "query": "预约提前多久取消",
+          "dept": "通用",
+          "expected": "QF-K06",
+          "ranked": [
+            "QF-K06",
+            "QF-K16",
+            "QF-K05"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0946
+        },
+        {
+          "query": "营业时间",
+          "dept": "通用",
+          "expected": "QF-K07",
+          "ranked": [
+            "QF-K07",
+            "QF-K12",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.09215
+        },
+        {
+          "query": "发票",
+          "dept": "通用",
+          "expected": "QF-K08",
+          "ranked": [
+            "QF-K18",
+            "QF-K08"
+          ],
+          "hit": 1,
+          "relevance": 2,
+          "median_ms": 0.0694
+        },
+        {
+          "query": "药品存放台账",
+          "dept": "通用",
+          "expected": "QF-K09",
+          "ranked": [
+            "QF-K09",
+            "QF-K15"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0872
+        },
+        {
+          "query": "隐私如何保护",
+          "dept": "通用",
+          "expected": "QF-K10",
+          "ranked": [
+            "QF-K10",
+            "QF-K14"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.09165
+        },
+        {
+          "query": "需要带哪些材料",
+          "dept": "儿科",
+          "expected": "QF-K11",
+          "ranked": [
+            "QF-K11",
+            "QF-K05",
+            "QF-K18"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0861
+        },
+        {
+          "query": "几点开门",
+          "dept": "口腔科",
+          "expected": "QF-K12",
+          "ranked": [
+            "QF-K07",
+            "QF-K12"
+          ],
+          "hit": 1,
+          "relevance": 2,
+          "median_ms": 0.08655
+        },
+        {
+          "query": "复诊报到",
+          "dept": "全科",
+          "expected": "QF-K13",
+          "ranked": [
+            "QF-K13",
+            "QF-K18",
+            "QF-K08"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.09785
+        },
+        {
+          "query": "谁陪同",
+          "dept": "儿科",
+          "expected": "QF-K14",
+          "ranked": [
+            "QF-K14",
+            "QF-K02"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0799
+        },
+        {
+          "query": "临期怎么算",
+          "dept": "通用",
+          "expected": "QF-K15",
+          "ranked": [
+            "QF-K15",
+            "QF-K09",
+            "QF-K03"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.12705
+        },
+        {
+          "query": "取消后重新预约",
+          "dept": "通用",
+          "expected": "QF-K16",
+          "ranked": [
+            "QF-K16",
+            "QF-K04",
+            "QF-K06"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0936
+        },
+        {
+          "query": "旧版取消规则仍沿用吗",
+          "dept": "通用",
+          "expected": "QF-K06",
+          "ranked": [
+            "QF-K06",
+            "QF-K16",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0939
+        },
+        {
+          "query": "挂号费用",
+          "dept": "全科",
+          "expected": "QF-K18",
+          "ranked": [
+            "QF-K08",
+            "QF-K18",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 2,
+          "median_ms": 0.0898
+        }
+      ]
+    },
+    "filtered": {
+      "hits": 18,
+      "total": 18,
+      "hit_rate": 1.0,
+      "average_relevance": 3,
+      "median_ms": 0.0583,
+      "p95_ms": 0.0758,
+      "rows": [
+        {
+          "query": "首次就诊流程",
+          "dept": "全科",
+          "expected": "QF-K01",
+          "ranked": [
+            "QF-K01",
+            "QF-K13",
+            "QF-K18"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.05955
+        },
+        {
+          "query": "首次就诊流程",
+          "dept": "儿科",
+          "expected": "QF-K02",
+          "ranked": [
+            "QF-K02",
+            "QF-K11",
+            "QF-K05"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0583
+        },
+        {
+          "query": "首次就诊流程",
+          "dept": "口腔科",
+          "expected": "QF-K03",
+          "ranked": [
+            "QF-K03",
+            "QF-K05",
+            "QF-K10"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0536
+        },
+        {
+          "query": "挂号次数",
+          "dept": "通用",
+          "expected": "QF-K04",
+          "ranked": [
+            "QF-K04",
+            "QF-K08",
+            "QF-K16"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0458
+        },
+        {
+          "query": "到院带什么",
+          "dept": "通用",
+          "expected": "QF-K05",
+          "ranked": [
+            "QF-K05",
+            "QF-K07",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.06345
+        },
+        {
+          "query": "预约提前多久取消",
+          "dept": "通用",
+          "expected": "QF-K06",
+          "ranked": [
+            "QF-K06",
+            "QF-K16",
+            "QF-K05"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.05765
+        },
+        {
+          "query": "营业时间",
+          "dept": "通用",
+          "expected": "QF-K07",
+          "ranked": [
+            "QF-K07",
+            "QF-K04",
+            "QF-K06"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0518
+        },
+        {
+          "query": "发票",
+          "dept": "通用",
+          "expected": "QF-K08",
+          "ranked": [
+            "QF-K08"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0428
+        },
+        {
+          "query": "药品存放台账",
+          "dept": "通用",
+          "expected": "QF-K09",
+          "ranked": [
+            "QF-K09",
+            "QF-K15"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0564
+        },
+        {
+          "query": "隐私如何保护",
+          "dept": "通用",
+          "expected": "QF-K10",
+          "ranked": [
+            "QF-K10"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0446
+        },
+        {
+          "query": "需要带哪些材料",
+          "dept": "儿科",
+          "expected": "QF-K11",
+          "ranked": [
+            "QF-K11",
+            "QF-K05",
+            "QF-K14"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0616
+        },
+        {
+          "query": "几点开门",
+          "dept": "口腔科",
+          "expected": "QF-K12",
+          "ranked": [
+            "QF-K12",
+            "QF-K07"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.05705
+        },
+        {
+          "query": "复诊报到",
+          "dept": "全科",
+          "expected": "QF-K13",
+          "ranked": [
+            "QF-K13",
+            "QF-K18",
+            "QF-K01"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.072
+        },
+        {
+          "query": "谁陪同",
+          "dept": "儿科",
+          "expected": "QF-K14",
+          "ranked": [
+            "QF-K14",
+            "QF-K02"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.06135
+        },
+        {
+          "query": "临期怎么算",
+          "dept": "通用",
+          "expected": "QF-K15",
+          "ranked": [
+            "QF-K15",
+            "QF-K09",
+            "QF-K08"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.06835
+        },
+        {
+          "query": "取消后重新预约",
+          "dept": "通用",
+          "expected": "QF-K16",
+          "ranked": [
+            "QF-K16",
+            "QF-K04",
+            "QF-K06"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0495
+        },
+        {
+          "query": "旧版取消规则仍沿用吗",
+          "dept": "通用",
+          "expected": "QF-K06",
+          "ranked": [
+            "QF-K06",
+            "QF-K16",
+            "QF-K04"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.05005
+        },
+        {
+          "query": "挂号费用",
+          "dept": "全科",
+          "expected": "QF-K18",
+          "ranked": [
+            "QF-K18",
+            "QF-K08",
+            "QF-K13"
+          ],
+          "hit": 1,
+          "relevance": 3,
+          "median_ms": 0.0636
+        }
+      ]
+    }
+  },
+  "checks": {
+    "patient_cannot_retrieve_staff_ids": true,
+    "expired_doc_excluded": true,
+    "unknown_question_kind": "missing"
+  }
+}

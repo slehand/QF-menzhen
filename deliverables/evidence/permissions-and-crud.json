@@ -1,0 +1,9 @@
+{
+  "doctor_schedules": 4,
+  "patient_cannot_audit": true,
+  "doctor_cannot_batches": true,
+  "patient_cannot_manage": true,
+  "batch_crud_and_zero_stock_filter": true,
+  "schedule_crud_overlap_disable": true,
+  "admin_audit_visible": true
+}

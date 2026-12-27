@@ -1,0 +1,9 @@
+{
+  "frontend": "Vue 3 via RuoYi Login",
+  "tested": [
+    "patient",
+    "desk",
+    "admin"
+  ],
+  "console_errors": []
+}

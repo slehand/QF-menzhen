@@ -1,0 +1,158 @@
+{
+  "generated": "2026-11-29T21:11:22+08:00",
+  "method": "HTTP 线程屏障，真实若依 JWT 与 MySQL，测试专用账户和时段",
+  "rounds": [
+    {
+      "round": 1,
+      "before": {
+        "capacity": 8,
+        "remaining": 8,
+        "booked": 0,
+        "cancelled": 0,
+        "duplicates": 0
+      },
+      "after_preview": {
+        "capacity": 8,
+        "remaining": 8,
+        "booked": 0,
+        "cancelled": 0,
+        "duplicates": 0
+      },
+      "after_create": {
+        "capacity": 8,
+        "remaining": 0,
+        "booked": 8,
+        "cancelled": 0,
+        "duplicates": 0
+      },
+      "after_replay": {
+        "capacity": 8,
+        "remaining": 0,
+        "booked": 8,
+        "cancelled": 0,
+        "duplicates": 0
+      },
+      "after_cancel": {
+        "capacity": 8,
+        "remaining": 1,
+        "booked": 7,
+        "cancelled": 1,
+        "duplicates": 0
+      },
+      "contention": {
+        "requests": 100,
+        "result_codes": {
+          "OK": 8,
+          "NO_CAPACITY": 92
+        },
+        "latency_ms": {
+          "min": 85.1,
+          "p50": 336.4,
+          "p95": 471.6,
+          "max": 477.6
+        }
+      },
+      "replay": {
+        "requests": 100,
+        "result_codes": {
+          "OK": 100
+        },
+        "latency_ms": {
+          "min": 39.6,
+          "p50": 216.8,
+          "p95": 329.7,
+          "max": 343.0
+        }
+      },
+      "cancellation": {
+        "requests": 100,
+        "result_codes": {
+          "OK": 100
+        },
+        "latency_ms": {
+          "min": 52.3,
+          "p50": 200.3,
+          "p95": 282.9,
+          "max": 303.3
+        }
+      },
+      "passed": true
+    },
+    {
+      "round": 2,
+      "before": {
+        "capacity": 8,
+        "remaining": 8,
+        "booked": 0,
+        "cancelled": 0,
+        "duplicates": 0
+      },
+      "after_preview": {
+        "capacity": 8,
+        "remaining": 8,
+        "booked": 0,
+        "cancelled": 0,
+        "duplicates": 0
+      },
+      "after_create": {
+        "capacity": 8,
+        "remaining": 0,
+        "booked": 8,
+        "cancelled": 0,
+        "duplicates": 0
+      },
+      "after_replay": {
+        "capacity": 8,
+        "remaining": 0,
+        "booked": 8,
+        "cancelled": 0,
+        "duplicates": 0
+      },
+      "after_cancel": {
+        "capacity": 8,
+        "remaining": 1,
+        "booked": 7,
+        "cancelled": 1,
+        "duplicates": 0
+      },
+      "contention": {
+        "requests": 100,
+        "result_codes": {
+          "OK": 8,
+          "NO_CAPACITY": 92
+        },
+        "latency_ms": {
+          "min": 69.4,
+          "p50": 249.2,
+          "p95": 369.4,
+          "max": 375.9
+        }
+      },
+      "replay": {
+        "requests": 100,
+        "result_codes": {
+          "OK": 100
+        },
+        "latency_ms": {
+          "min": 83.9,
+          "p50": 364.4,
+          "p95": 520.0,
+          "max": 527.6
+        }
+      },
+      "cancellation": {
+        "requests": 100,
+        "result_codes": {
+          "OK": 100
+        },
+        "latency_ms": {
+          "min": 58.6,
+          "p50": 219.9,
+          "p95": 309.1,
+          "max": 316.4
+        }
+      },
+      "passed": true
+    }
+  ]
+}

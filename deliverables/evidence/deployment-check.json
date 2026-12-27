@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "created_at": "2026-11-29T21:20:23+08:00",
+  "platform": "Windows",
+  "archive_extract": "new path with a space",
+  "infrastructure": "isolated fresh MySQL and Redis, new SQLite, prebuilt Java and Vue",
+  "ports": {
+    "mysql": 33307,
+    "redis": 36380,
+    "java": 38082,
+    "agent": 38083,
+    "web": 35174
+  },
+  "checked": [
+    "start_all.bat",
+    "static production frontend",
+    "RuoYi JWT login",
+    "SSE with cited answer",
+    "MySQL schedules",
+    "browser page with real read card"
+  ],
+  "tested_payload_files_matching_final_zip": 210,
+  "final_archive_sha256": "2fe624fcbb9e643f001e3344d77474af3aa897dbfbb1c15ba7872730780f61da"
+}

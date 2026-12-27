@@ -1,0 +1,8 @@
+{
+  "reload_preserved_preview": true,
+  "sse_disconnected_after_connected_event": true,
+  "replayed_with_original_request_id": true,
+  "confirmation_receipts_identical": true,
+  "actual_appointments_for_fixture": 1,
+  "cleanup": "test account and appointment reverted"
+}

@@ -1,0 +1,17 @@
+Playback decode: pass
+Duration: 00:03:41.72, start: 0.000000, bitrate: 172 kb/s
+Stream #0:0[0x1](eng): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1440x900 [SAR 1:1 DAR 8:5], 107 kb/s, 25 fps, 25 tbr, 12800 tbn (default)
+Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 22050 Hz, mono, fltp, 59 kb/s (default)
+Captions and narration:
+青枫门诊智能助手 0.3s 14.7s
+患者服务入口 15.8s 10.0s
+制度问答 28.0s 13.7s
+实时号源 46.2s 14.5s
+预约预览 66.5s 14.6s
+修改时段 87.8s 15.7s
+确认预约 107.9s 14.8s
+取消预览 128.1s 13.6s
+取消并返还号源 146.2s 13.8s
+服务边界 164.4s 13.1s
+前台管理 183.4s 14.2s
+审计与交接 202.4s 15.6s
