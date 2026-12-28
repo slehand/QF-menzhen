@@ -1,5 +1,5 @@
 # Run from a Windows development checkout after building ruoyi-admin.
-param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8,[switch]$Week5Test,[switch]$ArrivalTest,[switch]$ArrivalPageTest,[switch]$HandoverTest,[switch]$HandoverPageTest)
+param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8,[switch]$Week5Test,[switch]$ArrivalTest,[switch]$ArrivalPageTest,[switch]$HandoverTest,[switch]$HandoverPageTest,[switch]$Day28Test)
 $ErrorActionPreference='Stop'
 if ($ArrivalPageTest) { $ArrivalTest=$true }
 if ($HandoverPageTest) { $HandoverTest=$true }
@@ -36,7 +36,7 @@ foreach ($port in 33421,36421,38421) {
     if (Test-Day21Port $port) { throw "Test port $port already occupied." }
 }
 try {
-    if (($PageDemo -or $ArrivalPageTest -or $HandoverPageTest) -and (Test-Day21Port 35422)) { throw 'Demo port 35422 already occupied.' }
+    if (($PageDemo -or $ArrivalPageTest -or $HandoverPageTest -or $Day28Test) -and (Test-Day21Port 35422)) { throw 'Demo port 35422 already occupied.' }
     if (!(Test-Path "$Dir\data\mysql")) {
         & mysqld --no-defaults --initialize-insecure "--datadir=$Dir\data"
         if ($LASTEXITCODE) { throw 'Test MySQL initialization failed.' }
@@ -49,7 +49,7 @@ try {
     & $Python -B $Check setup --db $Db
     if ($LASTEXITCODE) { throw 'Migration checks failed.' }
     Copy-Item $Jar "$Dir\test.jar" -Force
-    if ($PageDemo -or $AgentTest -or $Week5Test) {
+    if ($PageDemo -or $AgentTest -or $Week5Test -or $Day28Test) {
         if (Test-Day21Port 38424) { throw 'Agent test port 38424 already occupied.' }
         $env:QF_BRIDGE_SECRET=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
         $env:QF_JAVA_URL='http://127.0.0.1:38421'
@@ -67,10 +67,11 @@ try {
     }
     if ($ArrivalTest) { $Check=Join-Path $PSScriptRoot 'day26_check.py' }
     if ($HandoverTest) { $Check=Join-Path $PSScriptRoot 'day27_check.py' }
+    if ($Day28Test) { $Check=Join-Path $PSScriptRoot 'day28_check.py' }
     $secret=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
     $Backend=Start-Process (Get-Command java).Source -WindowStyle Hidden -WorkingDirectory $Dir -PassThru -RedirectStandardOutput "$Dir\java.log" -RedirectStandardError "$Dir\java.err" -ArgumentList "-Duser.timezone=Asia/Shanghai -DQF_TOKEN_SECRET=$secret -DQF_DB_PORT=33421 -DQF_DB_NAME=$Db -DQF_REDIS_PORT=36421 -DQF_JAVA_PORT=38421 -DQF_OPERATIONS_ENABLED=false -jar test.jar --spring.profiles.active=druid,clinic"
     Wait-Day21Port $Backend 38421
-    if ($PageDemo -or $ArrivalPageTest -or $HandoverPageTest) {
+    if ($PageDemo -or $ArrivalPageTest -or $HandoverPageTest -or $Day28Test) {
         $env:QF_WEB_PORT='35422'
         $env:QF_JAVA_URL='http://127.0.0.1:38421'
         $Web=Start-Process $Python -WindowStyle Hidden -WorkingDirectory $Root -PassThru -ArgumentList '-B scripts/serve_web.py' -RedirectStandardError "$Dir\web.log"

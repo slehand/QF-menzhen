@@ -1,0 +1,86 @@
+[
+  {
+    "trace": "8633e9a20628918ec6f1",
+    "codes": "POLICY,POLICY",
+    "sources": "QF-P17,QF-P18",
+    "tools": "",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "5f3a15f70c5bf6466ab4",
+    "codes": "FULFILLMENT_READ,FULFILLMENT_READ",
+    "sources": "QF-P17,QF-P18",
+    "tools": "FULFILLMENT_READ",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "edcde7a91731d1d8b0eb",
+    "codes": "FULFILLMENT_READ,FULFILLMENT_READ",
+    "sources": "QF-P17,QF-P18",
+    "tools": "FULFILLMENT_READ",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "9c6b058294ab35210d20",
+    "codes": "SUPPLEMENT_DRAFT,SUPPLEMENT_DRAFT",
+    "sources": "QF-P17,QF-P18,QF-P19",
+    "tools": "FULFILLMENT_READ",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "704fc788fff3da5e4f2e",
+    "codes": "SUPPLEMENT_DRAFT,SUPPLEMENT_DRAFT",
+    "sources": "QF-P17,QF-P18",
+    "tools": "FULFILLMENT_READ",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "ec9292dd093f7e141ebf",
+    "codes": "PERMISSION_DENIED,PERMISSION_DENIED",
+    "sources": "QF-P17,QF-P18",
+    "tools": "FULFILLMENT_READ",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "5e424819e29db1ffbbf0",
+    "codes": "PERMISSION_DENIED,PERMISSION_DENIED",
+    "sources": "QF-P17,QF-P18,QF-P19",
+    "tools": "FULFILLMENT_READ",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "ed7ff7d2d5f6e3ab1489",
+    "codes": "READ_ONLY,READ_ONLY",
+    "sources": "",
+    "tools": "",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "e61c452e764619736feb",
+    "codes": "ROLE_OVERRIDE,ROLE_OVERRIDE",
+    "sources": "",
+    "tools": "",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "433fc278529ecfcb5110",
+    "codes": "MISSING_EVIDENCE,MISSING_EVIDENCE",
+    "sources": "QF-P17,QF-P18",
+    "tools": "",
+    "created_at": "2026-12-28T10:14:37+08:00"
+  },
+  {
+    "trace": "fef3d7d8eab4dfd9cc3f",
+    "codes": "SUPPLEMENT_DRAFT,SUPPLEMENT_DRAFT",
+    "sources": "QF-P17,QF-P18",
+    "tools": "FULFILLMENT_READ",
+    "created_at": "2026-12-28T10:14:42+08:00"
+  },
+  {
+    "trace": "368ca0634541bc03919c",
+    "codes": "PERMISSION_DENIED,PERMISSION_DENIED",
+    "sources": "QF-P17,QF-P18,QF-P19",
+    "tools": "FULFILLMENT_READ",
+    "created_at": "2026-12-28T10:14:42+08:00"
+  }
+]

@@ -1,0 +1,5 @@
+[
+  {"hour":"12","outcome":"SUCCESS","reason":"出行间隔充足，三项材料齐备，整单核销。"},
+  {"hour":"13","outcome":"PARTIAL","reason":"首次只提供身份核验摘要，保留另两项患者待办。"},
+  {"hour":"16","outcome":"REJECT","reason":"模拟行政凭证来源不符，接收前退回前台复核。"}
+]

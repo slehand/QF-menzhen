@@ -69,3 +69,10 @@ CREATE TABLE IF NOT EXISTS qf_material_authorization (
  UNIQUE(handover_id,active), FOREIGN KEY(handover_id) REFERENCES qf_service_handover(id),
  KEY(receiver_id,valid_to)
 ) ENGINE=InnoDB;
+
+-- OCMS-R11. One immutable set of administrative rows per reconciliation run.
+CREATE TABLE IF NOT EXISTS qf_fulfillment_snapshot (
+ id CHAR(32) PRIMARY KEY, actor_id BIGINT NOT NULL, scope_key VARCHAR(512) NOT NULL,
+ as_of DATETIME(6) NOT NULL, payload JSON NOT NULL,
+ KEY(actor_id,as_of)
+) ENGINE=InnoDB;

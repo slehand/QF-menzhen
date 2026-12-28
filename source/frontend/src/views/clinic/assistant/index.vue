@@ -59,6 +59,8 @@
                   </div>
                   <div v-else-if="item.type === 'collaboration'" class="action-card">
                     <strong>{{ item.data.draft_no ? '转介草稿 · 未提交' : '跨院区协作核对' }}</strong>
+                    <p v-for="line in item.data.chain" :key="line">{{line}}</p>
+                    <p v-if="item.data.suggestion"><strong>补交说明草稿 · 未发送</strong><br>{{item.data.suggestion}}</p>
                     <p v-if="item.data.draft_no">{{ item.data.draft_no }}<br>{{item.data.reason}}</p>
                     <template v-if="item.data.source">
                       <p>原挂号 {{item.data.source.appointment_no}} · {{item.data.source.visit}}</p>
@@ -229,7 +231,10 @@ async function submit(body) {
       if (item.type === 'receipt') pending.value = null
       scrollEnd()
     }, controller.signal)
-    await loadHistory()
+    if (turn.events.some(e=>e.data.lookup)) {
+      pending.value=null
+      turn.partial=''
+    } else await loadHistory()
   } catch (error) {
     retryBody.value = body
     notice.value = error.name === 'AbortError' ? '已停止接收。可重试本轮以查看原请求结果。' : error.message
@@ -248,7 +253,26 @@ function reset() {
   sessionStorage.setItem(storageKey.value, sid.value)
 }
 onMounted(loadHistory)
-onBeforeUnmount(() => controller?.abort())
+let checking=false
+const recheck=setInterval(async()=>{
+  if (busy.value || checking || !user.roles.includes('qf_receiver')) return
+  checking=true
+  try {
+    for (const turn of turns.value) {
+      const card=turn.events.find(e=>e.data.lookup)?.data
+      if (!card) continue
+      try {
+        const reply=await clinicRequest('/fulfillment/context?no='+encodeURIComponent(card.lookup))
+        const current=await reply.json()
+        const numbers=current.sheets.map(h=>h.no)
+        if (card.chain.some(line=>line.startsWith('HO') && !numbers.includes(line.split(' ')[0]))) throw new Error()
+      } catch {
+        turn.events=[{type:'text',data:{text:'当前授权或可见范围变化，请重新核对。'}}]
+      }
+    }
+  } finally { checking=false }
+},3000)
+onBeforeUnmount(() => { clearInterval(recheck); controller?.abort() })
 </script>
 
 <style scoped>

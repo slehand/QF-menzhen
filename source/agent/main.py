@@ -135,8 +135,12 @@ def run_turn(turn, identity):
         tools += [tool for e in records if e["type"] == "collaboration" for tool in e["data"]["tools"]]
         saved_at = datetime.now(ZH).isoformat(timespec="seconds")
         message = request["message"] or ("确认办理" if turn.action == "confirm" else "放弃办理")
+        # Keep trace/citations, never serve a stale authorization-dependent card on replay or reload.
+        saved = records
+        if route_name == "fulfillment" and any(e["data"].get("lookup") for e in records):
+            saved = [records[0], event("text",code="RECHECK_REQUIRED",text="履约权限和进度可能变化，请重新输入业务号核对。")]
         db.execute("INSERT INTO turns VALUES (?,?,?,?,?,?,?)",
-                   (user, sid, rid, message, trace, json.dumps(records, ensure_ascii=False), saved_at))
+                   (user, sid, rid, message, trace, json.dumps(saved, ensure_ascii=False), saved_at))
         db.execute("INSERT INTO audit VALUES (?,?,?,?,?,?,?,?)",
                    (trace, fingerprint("user", user), intent, ",".join(types), ",".join(codes),
                     ",".join(sources), ",".join(tools), saved_at))

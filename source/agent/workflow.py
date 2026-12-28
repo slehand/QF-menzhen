@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import deepseek_qa
 import referral
+import fulfillment
 from langchain_core.runnables import RunnableConfig, RunnableLambda
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
@@ -170,7 +171,9 @@ def make_graph(checkpointer):
         focus = knowledge_focus(text)
         path = "knowledge"
         action = req.get("action", "message")
-        if action=="message" and referral.matches(text,state.get("intent")=="referral"):
+        if action=="message" and fulfillment.matches(text):
+            path = "fulfillment"
+        elif action=="message" and referral.matches(text,state.get("intent")=="referral"):
             path = "referral"
         elif guard:
             path = "guardrail"
@@ -230,6 +233,8 @@ def make_graph(checkpointer):
         message = req.get("message", "")
         roles = set(config["configurable"]["roles"])
         try:
+            if path=="fulfillment":
+                return fulfillment.dispatch(state,config,call_java,event,ToolFailure)
             if path=="referral":
                 # Route before legacy confirmation and void tools. No booking operation in this branch.
                 if state.get("guard"):

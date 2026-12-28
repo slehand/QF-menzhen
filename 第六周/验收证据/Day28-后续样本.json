@@ -1,0 +1,119 @@
+[
+  {
+    "business_no": "HO56e2a85d987c4fdb8e0847dae08514d0",
+    "arrival": "AR7a90e0b83b9143988ef9d1961292591a",
+    "booking": "EB850d2e32a48f4894bed253b276943c7b",
+    "referral": "RF1ecc07a015f3413e8308b31d7747222c",
+    "appointment": "TEST101",
+    "service_version": 1,
+    "window": "2026-12-29T12:00:00",
+    "gap": 90,
+    "travel": 30,
+    "grace": 15,
+    "rules": [
+      "W6.1",
+      "QF-P17",
+      "QF-P18"
+    ],
+    "resource_ids": [
+      2,
+      4,
+      6
+    ],
+    "hour": "12",
+    "outcome": "SUCCESS",
+    "reason": "出行间隔充足，三项材料齐备，整单核销。",
+    "receipt": {
+      "business_id": 3,
+      "version": 6,
+      "status": "COMPLETED",
+      "trace_id": "219646ce76c147f997b83394343060e6",
+      "next_action": "closed",
+      "note": "HO56e2a85d987c4fdb8e0847dae08514d0",
+      "handover_no": "HO56e2a85d987c4fdb8e0847dae08514d0",
+      "total": 3,
+      "completed": 3,
+      "remaining": 0,
+      "missing": 0,
+      "accepted": 0
+    }
+  },
+  {
+    "business_no": "HO6b3fa79678fc47b8b6b4cfe096af6a77",
+    "arrival": "ARb1f0561e77214d518bd4d3ae6b4be1ba",
+    "booking": "EB796b43d68ef540c682a7404e22b79f96",
+    "referral": "RF1ecc07a015f3413e8308b31d7747222c",
+    "appointment": "TEST101",
+    "service_version": 1,
+    "window": "2026-12-29T13:00:00",
+    "gap": 150,
+    "travel": 30,
+    "grace": 15,
+    "rules": [
+      "W6.1",
+      "QF-P17",
+      "QF-P18"
+    ],
+    "resource_ids": [
+      2,
+      4,
+      6
+    ],
+    "hour": "13",
+    "outcome": "PARTIAL",
+    "reason": "首次只提供身份核验摘要，保留另两项患者待办。",
+    "receipt": {
+      "business_id": 4,
+      "version": 6,
+      "status": "PARTIAL_COMPLETED",
+      "trace_id": "015fbece90ae4a68ba4e4f720223781d",
+      "next_action": "supplement",
+      "note": "HO6b3fa79678fc47b8b6b4cfe096af6a77",
+      "handover_no": "HO6b3fa79678fc47b8b6b4cfe096af6a77",
+      "total": 3,
+      "completed": 1,
+      "remaining": 2,
+      "missing": 2,
+      "accepted": 0
+    }
+  },
+  {
+    "business_no": "HO04bfff47d83b4f159e2f9c9957f77172",
+    "arrival": "AR57728db8186746b9a6fbed471f6abf0b",
+    "booking": "EB5dbf216b22bc4bf98d685b9d79cf4c62",
+    "referral": "RF1ecc07a015f3413e8308b31d7747222c",
+    "appointment": "TEST101",
+    "service_version": 1,
+    "window": "2026-12-29T16:00:00",
+    "gap": 330,
+    "travel": 30,
+    "grace": 15,
+    "rules": [
+      "W6.1",
+      "QF-P17",
+      "QF-P18"
+    ],
+    "resource_ids": [
+      2,
+      4,
+      6
+    ],
+    "hour": "16",
+    "outcome": "REJECT",
+    "reason": "模拟行政凭证来源不符，接收前退回前台复核。",
+    "receipt": {
+      "business_id": 5,
+      "version": 3,
+      "status": "REJECTED",
+      "trace_id": "ecaa77f736204bafae0ea6288170c478",
+      "next_action": "closed",
+      "note": "HO04bfff47d83b4f159e2f9c9957f77172",
+      "handover_no": "HO04bfff47d83b4f159e2f9c9957f77172",
+      "total": 3,
+      "completed": 0,
+      "remaining": 3,
+      "missing": 3,
+      "accepted": 0
+    }
+  }
+]
