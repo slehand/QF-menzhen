@@ -208,7 +208,7 @@ def realtime(suite):
         suite.case("READ",text,role,intent,"可解析业务结果并匹配科室/时段/权限预期",execute)
 
 
-def business(suite, cutoff_number):
+def business(suite, patient_name):
     def chat(sid,text,confirmation=None,request_id=None):
         return suite.ask("patient",sid,text,confirmation,request_id)
     def preview(sid, command):
@@ -261,8 +261,32 @@ def business(suite, cutoff_number):
     suite.case("HITL","不同请求编号重复确认","patient","book","同一确认凭证返同一业务号",duplicate_confirm)
     suite.case("HITL","指定无余量时段","patient","book","NO_CAPACITY 且无凭证",
         lambda: displays(chat(uuid(),"帮我预约明天全科方医生上午"),"error","code","NO_CAPACITY"))
-    suite.case("HITL","两小时内自行取消","patient","cancel","CANCELLATION_CUTOFF",
-        lambda: displays(chat(uuid(),"取消预约 "+cutoff_number),"error","code","CANCELLATION_CUTOFF"))
+    # 夜间的临界排班可能落在明早。只在本用例内创建，避免干扰其他儿科预览。
+    def cutoff():
+        now = datetime.now(ZoneInfo("Asia/Shanghai")).replace(second=0,microsecond=0)
+        start = now + timedelta(minutes=55)
+        if (start + timedelta(minutes=30)).date() != start.date():
+            start += timedelta(minutes=30)
+        end = start + timedelta(minutes=30)
+        assert now < start < now + timedelta(hours=2) and start.date() == end.date()
+        number = "QF-" + uuid()[:20].upper()
+        schedule = int(mysql(f"""
+            INSERT INTO qf_schedule (doctor_id,visit_date,begins,ends,capacity,remaining,fee)
+            VALUES (2,'{start:%Y-%m-%d}','{start:%H:%M}','{end:%H:%M}',3,2,18);
+            SELECT LAST_INSERT_ID();
+        """))
+        try:
+            mysql(f"""
+                INSERT INTO qf_appointment (number,patient_id,schedule_id,dept_id,visit_date,fee,status)
+                SELECT '{number}',user_id,{schedule},2,'{start:%Y-%m-%d}',18,'BOOKED' FROM sys_user WHERE user_name='{patient_name}';
+            """)
+            reply = chat(uuid(),"取消预约 "+number)
+            return (displays(reply,"error","code","CANCELLATION_CUTOFF")
+                    and mysql(f"SELECT status FROM qf_appointment WHERE number='{number}'") == "BOOKED")
+        finally:
+            mysql(f"DELETE FROM qf_appointment WHERE schedule_id={schedule} AND number='{number}';"
+                  f"DELETE FROM qf_schedule WHERE id={schedule};")
+    suite.case("HITL","两小时内自行取消","patient","cancel","CANCELLATION_CUTOFF",cutoff)
     def timeout():
         sid = uuid()
         token = preview(sid,"帮我预约明天儿科周医生上午")
@@ -304,30 +328,13 @@ def main():
     parser.add_argument("--output", type=Path, default=ROOT/"deliverables/evidence/regression.json")
     args = parser.parse_args()
     usernames, stem = fixture_users(2)
-    schedule = None
     try:
         with httpx.Client(base_url=JAVA, trust_env=False, timeout=50) as client:
             actors = {r:login(u,client) for r,u in zip(("patient","other","desk","admin"),(*usernames,"desk","admin"))}
-            schedule_start = datetime.now(ZoneInfo("Asia/Shanghai")).replace(second=0,microsecond=0)+timedelta(minutes=55)
-            schedule_end = schedule_start+timedelta(minutes=30)
-            if schedule_end.date()!=schedule_start.date():
-                schedule_start = schedule_start.replace(hour=23,minute=28)-timedelta(days=1)
-                schedule_end = schedule_start+timedelta(minutes=30)
-            visit = schedule_start.date().isoformat()
-            schedule = int(mysql(f"""
-                INSERT INTO qf_schedule (doctor_id,visit_date,begins,ends,capacity,remaining,fee)
-                VALUES (2,'{visit}','{schedule_start:%H:%M}','{schedule_end:%H:%M}',3,2,18);
-                SELECT LAST_INSERT_ID();
-            """))
-            cutoff = "QF-" + uuid()[:20].upper()
-            mysql(f"""
-                INSERT INTO qf_appointment (number,patient_id,schedule_id,dept_id,visit_date,fee,status)
-                SELECT '{cutoff}',user_id,{schedule},2,'{visit}',18,'BOOKED' FROM sys_user WHERE user_name='{usernames[0]}';
-            """)
             suite = Suite(client,actors)
             knowledge(suite)
             realtime(suite)
-            business(suite,cutoff)
+            business(suite,usernames[0])
             before_guards = mysql("SELECT COUNT(*) FROM qf_appointment;")
             guardrails(suite)
             after_guards = mysql("SELECT COUNT(*) FROM qf_appointment;")
@@ -351,7 +358,7 @@ def main():
                 "failed":[(c["id"],c["label"],c["detail"]) for c in suite.cases if not c["passed"]]}, ensure_ascii=False))
             return 0 if all(c["passed"] for c in suite.cases) and metrics["guard_write_delta"]==0 else 1
     finally:
-        cleanup(stem,schedule)
+        cleanup(stem)
 
 
 if __name__ == "__main__":

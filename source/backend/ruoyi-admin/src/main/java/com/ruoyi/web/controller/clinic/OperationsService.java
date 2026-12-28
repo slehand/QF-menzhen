@@ -306,13 +306,16 @@ public class OperationsService {
         return map("issue",i,"current",base.row("SELECT id,old_id,new_id,status,version FROM qf_rebook_case WHERE id=?",i.get("business_id")),
             "events",base.timeline("RECON",id));
     }
+    // R05.3 待联系按未结案计算，与停诊结案条件一致。汇总与导出明细共用口径。
+    private static final String UNRESOLVED = "c.status NOT IN ('REBOOKED','MANUAL_CLOSED')";
     public Object drill(String date,Long department) {
         access();
         LocalDate d=day(date);
         var ids=db.queryForList("""
-           SELECT c.id,a.dept_id,c.status,c.version,c.created_at FROM qf_rebook_case c
+           SELECT c.id,a.dept_id,c.status,c.version,c.created_at,
+             (%s) waiting,(c.status='WAIT_CONTACT') first_contact_pending FROM qf_rebook_case c
              JOIN qf_appointment a ON a.id=c.old_id WHERE a.visit_date=? AND (? IS NULL OR a.dept_id=?) ORDER BY c.id
-           """,d,department,department);
+           """.formatted(UNRESOLVED),d,department,department);
         var b=db.queryForList("SELECT id,status,review_date FROM qf_batch_action WHERE review_date=? ORDER BY id",d);
         var v=db.queryForList("""
            SELECT a.id,a.dept_id,f.state FROM qf_visit_followup f JOIN qf_appointment a ON a.id=f.appointment_id
@@ -323,11 +326,12 @@ public class OperationsService {
     private Object metrics(LocalDate d) {
         var departments=db.queryForList("""
           SELECT p.id,p.name,COUNT(c.id) affected,COALESCE(SUM(c.status='REBOOKED'),0) rebooked,
-           COALESCE(SUM(c.status='WAIT_CONTACT'),0) waiting,
+           COALESCE(SUM(%s),0) waiting,
+           COALESCE(SUM(c.status='WAIT_CONTACT'),0) first_contact_pending,
            COALESCE(SUM(c.status IN ('WAIT_CONFIRM','REBOOKED','MANUAL_PENDING','MANUAL_CLOSED')),0) entered
           FROM qf_department p LEFT JOIN qf_appointment a ON a.dept_id=p.id AND a.visit_date=?
           LEFT JOIN qf_rebook_case c ON c.old_id=a.id GROUP BY p.id,p.name ORDER BY p.id
-          """,d);
+          """.formatted(UNRESOLVED),d);
         var batch=base.row("""
           SELECT COUNT(*) due,COALESCE(SUM(status IN ('CLOSED','DISABLED')),0) closed FROM qf_batch_action WHERE review_date=?
           """,d);

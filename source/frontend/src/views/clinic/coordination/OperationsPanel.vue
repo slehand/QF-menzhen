@@ -25,7 +25,8 @@
       <el-table-column prop="entered" label="进入改约流程"/>
       <el-table-column prop="rebooked" label="改约成功"/>
       <el-table-column label="改约成功率"><template #default="{ row }">{{ ratio(row.rebooked,row.entered) }}</template></el-table-column>
-      <el-table-column prop="waiting" label="待联系"/>
+      <el-table-column prop="waiting" label="待联系（未结案）" min-width="145"/>
+      <el-table-column prop="first_contact_pending" label="其中待首次联系" min-width="135"/>
       <el-table-column label="明细" width="85"><template #default="{row}"><el-button link @click="drill(row.id)">下钻</el-button></template></el-table-column>
     </el-table>
     <p v-if="data.stats">临期闭环 {{ data.stats.batch.closed }}/{{ data.stats.batch.due }}（{{ ratio(data.stats.batch.closed,data.stats.batch.due) }}）

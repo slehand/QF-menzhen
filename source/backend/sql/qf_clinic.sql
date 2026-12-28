@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS qf_batch (
 ) ENGINE=InnoDB;
 INSERT IGNORE INTO qf_department VALUES (1,'全科'),(2,'儿科'),(3,'口腔科');
 INSERT IGNORE INTO qf_doctor VALUES (1,1,'林医生',204),(2,2,'周医生',NULL),(3,3,'程医生',NULL),(4,1,'方医生',NULL);
+START TRANSACTION;
 INSERT IGNORE INTO qf_schedule (id,doctor_id,visit_date,begins,ends,capacity,remaining,fee) VALUES
  (101,1,CURRENT_DATE + INTERVAL 1 DAY,'09:00','10:30',12,12,15),
  (102,1,CURRENT_DATE + INTERVAL 1 DAY,'14:00','15:30',8,8,15),
@@ -50,6 +51,19 @@ INSERT IGNORE INTO qf_schedule (id,doctor_id,visit_date,begins,ends,capacity,rem
  (107,2,CURRENT_DATE + INTERVAL 2 DAY,'14:00','15:30',10,10,18),
  (108,3,CURRENT_DATE + INTERVAL 2 DAY,'14:00','15:30',6,6,22),
  (109,1,CURRENT_DATE + INTERVAL 5 DAY,'16:00','17:00',10,10,15);
+-- 仅在空库初始化时创建满号样例。三名模拟患者禁用登录，不占用体验患者的挂号名额。
+INSERT INTO sys_user(user_name,nick_name,status,create_by)
+ SELECT CONCAT('qf_demo_full_',n),CONCAT('满号样例患者',n),'1','qf_seed'
+ FROM (SELECT 1 n UNION ALL SELECT 2 UNION ALL SELECT 3) demo
+ WHERE NOT EXISTS (SELECT 1 FROM sys_user u WHERE u.user_name=CONCAT('qf_demo_full_',n));
+INSERT INTO qf_appointment(number,patient_id,schedule_id,dept_id,visit_date,fee,status)
+ SELECT CONCAT('QF-',LPAD(u.user_id,20,'0')),u.user_id,s.id,d.dept_id,s.visit_date,s.fee,'BOOKED'
+ FROM qf_schedule s JOIN qf_doctor d ON d.id=s.doctor_id
+ CROSS JOIN sys_user u
+ WHERE s.id=105 AND s.doctor_id=4 AND s.capacity=3 AND s.remaining=0
+   AND u.create_by='qf_seed' AND u.user_name IN ('qf_demo_full_1','qf_demo_full_2','qf_demo_full_3')
+   AND NOT EXISTS (SELECT 1 FROM qf_appointment a WHERE a.schedule_id=s.id);
+COMMIT;
 INSERT IGNORE INTO qf_medicine VALUES
  (1,'模拟物资 A'),(2,'模拟物资 B'),(3,'模拟物资 C');
 INSERT IGNORE INTO qf_batch VALUES

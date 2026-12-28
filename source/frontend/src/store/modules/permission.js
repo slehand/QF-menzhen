@@ -32,10 +32,21 @@ const usePermissionStore = defineStore(
       setSidebarRouters(routes) {
         this.sidebarRouters = routes
       },
-      generateRoutes(roles) {
+      generateRoutes(roles = []) {
         return new Promise(resolve => {
           // 向后端请求路由数据
           getRouters().then(res => {
+            // 系统管理员能看到全量菜单，跨院区业务仍须实际岗位。
+            if (!roles.some(role => ['qf_patient', 'qf_desk', 'qf_receiver'].includes(role))) {
+              for (const group of res.data) {
+                for (const route of group.children || []) {
+                  if (route.component === 'clinic/referrals/index') {
+                    route.hidden = true
+                    route.component = 'error/401'
+                  }
+                }
+              }
+            }
             const sdata = JSON.parse(JSON.stringify(res.data))
             const rdata = JSON.parse(JSON.stringify(res.data))
             const defaultData = JSON.parse(JSON.stringify(res.data))

@@ -61,3 +61,9 @@ Windows 双击 `configure_deepseek.bat`，在本机弹出的命令窗口粘贴 D
 `deliverables/docs/` 保存立项需求、人工确认、行业护栏、检索、并发、45 段回归与白皮书。接口约定见 `deliverables/接口契约.md`。原始测试证据与真实界面截图位于 `deliverables/evidence/`。部署包包含源码、编译后的后端与前端，运行状态、令牌密钥、会话数据库和依赖缓存仅留在 `.runtime/`。保留上游 MIT 许可。后端上游为 [RuoYi-Vue Spring Boot 3 分支](https://github.com/yangzongzhuan/RuoYi-Vue/tree/springboot3)（`68a8b05`），前端为 [RuoYi-Vue3 v3.9.2](https://github.com/yangzongzhuan/RuoYi-Vue3/tree/v3.9.2)（`9baaff7`）。
 
 部署包内的静态代理为回环演示入口。企业接手需更换演示账号配置、启用验证码并完成真实排班口径、数据保护与权限审计。库内自助预约从取消成功后可再约同日同科。通过浏览器断开后，已明确确认的事务可能已经执行；前端使用原请求编号重试或到本人预约核对。预约流程不涉及支付或真实医疗建议。
+
+### V6.1 修复分支的教学数据
+
+空库初始化会为 105 号排班创建三笔模拟预约，保留满号演示。对应的三个模拟患者账号已停用。已有库启动时不会重放初始化脚本。旧版教学库若仍有三号差额，先备份并在隔离副本上按[可选核查脚本](source/backend/sql/optional/repair_v6_demo_105.sql)核实。只有确认没有实际占用及人工预留，才可手动恢复余量。恢复后该旧排班不再满号。
+
+科室复盘中，“待联系（未结案）”包含待首次联系、待确认和待人工处理。下钻和导出中的 `waiting` 表示该条是否未结案，`first_contact_pending` 标记其中待首次联系的记录。

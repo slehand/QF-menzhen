@@ -24,6 +24,14 @@ def key():
 NOW=datetime.now(ZoneInfo("Asia/Shanghai")).replace(second=0,microsecond=0)
 DAY=NOW.date()+timedelta(days=8)
 
+def slot_times(start):
+    # 排班只有一个日期。跨零点时顺延一场，保留完整的 25 分钟。
+    # 近场改约仍在两小时内，签到仍在开诊前一小时内，未到诊场次仍已结束。
+    duration=timedelta(minutes=25)
+    if (start+duration).date()!=start.date():
+        start+=duration
+    return start, start+duration
+
 def cleaned(value):
     if isinstance(value,list):
         return [cleaned(row) for row in value]
@@ -69,7 +77,7 @@ class Lab:
         if start is None:
             # Distinct slot dates and times across repeated fixture runs.
             start=datetime.combine(DAY+timedelta(days=(self.n-100)//22),datetime.min.time())+timedelta(hours=7,minutes=(self.n%22)*30)
-        end=start+timedelta(minutes=25)
+        start,end=slot_times(start)
         return int(mysql(f"""INSERT INTO qf_schedule(doctor_id,visit_date,begins,ends,capacity,remaining,fee)
             VALUES({doc},'{start:%Y-%m-%d}','{start:%H:%M}','{end:%H:%M}',{capacity},{capacity},15);
             SELECT LAST_INSERT_ID();""").splitlines()[-1])

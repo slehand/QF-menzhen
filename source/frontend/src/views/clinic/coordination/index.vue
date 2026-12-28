@@ -44,15 +44,27 @@
               :key="key" :label="label(key)" :value="key"/>
           </el-select>
           <el-input v-model="owner" clearable placeholder="负责人账号编号" style="width: 165px" />
+          <el-checkbox v-if="staff" v-model="alertsOnly">仅看超时或异常</el-checkbox>
         </div>
         <el-table :data="filteredCases" row-key="id">
           <el-table-column prop="id" label="处置单" width="85" />
-          <el-table-column prop="old_number" label="原预约凭证" min-width="180" />
+          <el-table-column prop="old_number" label="原预约凭证" min-width="150" show-overflow-tooltip />
           <el-table-column prop="department" label="科室" width="95" />
           <el-table-column label="阶段" width="125"><template #default="{ row }">{{ label(row.status) }}</template></el-table-column>
           <el-table-column v-if="staff" prop="owner_id" label="待办人" width="85" />
-          <el-table-column prop="new_number" label="新凭证" min-width="175" />
-          <el-table-column label="动作" width="240">
+          <el-table-column v-if="staff" label="自助改约截止时间" width="170">
+            <template #default="{ row }">{{ row.rebook_deadline || '已结案' }}</template>
+          </el-table-column>
+          <el-table-column v-if="staff" label="异常提示" min-width="150">
+            <template #default="{ row }">
+              <el-tag v-if="row.overdue" type="danger">自助改约已超时</el-tag>
+              <el-tag v-if="row.status === 'MANUAL_PENDING'" type="warning">待人工复核</el-tag>
+              <el-tag v-if="row.notice_alert" type="warning">{{ noticeAlerts[row.notice_alert] }}</el-tag>
+              <span v-if="!hasAlert(row)">—</span>
+            </template>
+          </el-table-column>
+          <el-table-column prop="new_number" label="新凭证" min-width="130" show-overflow-tooltip />
+          <el-table-column label="动作" fixed="right" width="210">
             <template #default="{ row }">
               <el-button link @click="openCase(row)">详情</el-button>
               <el-button v-if="desk && row.change_status === 'IN_PROGRESS' && row.status === 'WAIT_CONTACT'" link @click="promptAction('contact',row,'联系结果')">登记联系</el-button>
@@ -192,7 +204,11 @@ const labels = {
   LEGACY_CANCELLED:'历史已取消', HISTORICAL:'历史记录', OPEN:'待处理', SUBMITTED:'待复核', CLOSED:'已关闭', DISABLED:'已停用'
 }
 const label = key => labels[key] || key
+const alertsOnly = ref(false)
+const noticeAlerts = { RETRY:'通知待重试', UNKNOWN:'回执待核实', ESCALATED:'通知失败已升级' }
+const hasAlert = row => row.overdue || row.notice_alert || row.status === 'MANUAL_PENDING'
 const filteredCases = computed(() => (data.value.cases || []).filter(r =>
+  (!alertsOnly.value || hasAlert(r)) &&
   (!stage.value || r.status === stage.value) && (!owner.value || String(r.owner_id) === owner.value.trim())))
 const events = computed(() => Array.isArray(detail.value) ? detail.value : (detail.value?.events || []))
 const resultSummary = computed(() => label(result.value?.status) + ' · 编号 ' + result.value?.business_id + ' · 追踪编号 ' + result.value?.trace_id)

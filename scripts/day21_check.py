@@ -43,14 +43,23 @@ if opt.mode == 'setup':
         from qf_schedule where id in (101,102,106);
         update qf_schedule set remaining=remaining-1 where id in (101,106)""")
     before = legacy()
+    # 旧库样例和满号样例共享自增主键，按业务凭证选择异常导入的目标。
+    test_id = int(sql("select id from qf_appointment where number='TEST101' and patient_id=201 and schedule_id=101"))
+    missing_id = int(sql("select max(id)+1 from qf_appointment"))
+    expected = sql("select id from qf_appointment order by id")
+    assert sql("select count(*) from qf_appointment where number in ('TEST101','TEST102','TEST106') and patient_id=201") == '3'
+    assert sql("select count(distinct patient_id) from qf_appointment where schedule_id=105 and status='BOOKED'") == '3'
     migrate()
-    sql("""insert into qf_week5_import values ('bad',1,1,201,'MAIN'),('bad',2,999,201,'MAIN'),
-        ('bad',3,1,201,'EAST')""")
+    sql(f"""insert into qf_week5_import values ('bad',1,{test_id},201,'MAIN'),('bad',2,{missing_id},201,'MAIN'),
+        ('bad',3,{test_id},201,'EAST')""")
     migrate()
     migrate()
     assert legacy() == before
     print('V4 before / after (id status patient schedule, remaining total)', repr(before), repr(legacy()))
-    assert sql("select count(*) from qf_week5_source") == '3'
+    assert sql("""select m.appointment_id from qf_week5_source m
+        join qf_campus c on c.id=m.campus_id
+        where c.code='MAIN' and m.batch_no='V4-MAIN' order by m.appointment_id""") == expected
+    assert sql("select count(*) from qf_week5_source") == str(len(expected.splitlines()))
     assert sql("select error_code from qf_week5_error order by line_no").split() == [
         'DUPLICATE_SOURCE', 'MISSING_LINK', 'OUT_OF_SCOPE']
     assert sql("select count(*) from qf_referral_request") == '0'

@@ -243,7 +243,7 @@ public class CoordinationService {
         need("IN_PROGRESS".equals(str(c,"change_status")) && "WAIT_CONFIRM".equals(str(c,"status"))
             && "BOOKED".equals(str(c,"old_status")),"当前状态不可确认改约，请查询进度。");
         need(!"CHECKED_IN".equals(str(c,"visit_state")) && !"NO_SHOW".equals(str(c,"visit_state")),"该预约已有履约结果，请联系前台。");
-        if (!now().isBefore(time(c.get("old_start")).minusHours(2)))
+        if (!now().isBefore(rebookDeadline(c)))
             throw fail("CANCELLATION_CUTOFF","距原就诊不超过两小时，请由前台人工处置。");
         var old=row(SLOT+" WHERE s.id=?",num(c,"old_schedule"));
         var next=row(SLOT+" WHERE s.id=?",target);
@@ -311,6 +311,28 @@ public class CoordinationService {
         return record("BATCH",i.business_id(),num(b,"batch_id"),actor,i.expected_version()+1,i.action(),state,note(i),submit?"batch-review":"lookup");
     }
 
+    private static LocalDateTime rebookDeadline(Map<String,Object> item) {
+        return time(item.get("old_start")).minusHours(2);
+    }
+
+    private List<Map<String,Object>> staffCases() {
+        var cases=db.queryForList("""
+            SELECT x.*, (SELECT t.status FROM qf_notice_task t
+              WHERE t.business_id=x.id AND t.business_version=x.version
+                AND t.status IN ('RETRY','UNKNOWN','ESCALATED')
+              ORDER BY t.id DESC LIMIT 1) notice_alert
+            FROM (
+            """ + CASE + " ORDER BY c.id DESC LIMIT 100) x ORDER BY x.id DESC");
+        var current=now();
+        for (var item:cases) {
+            if (List.of("REBOOKED","MANUAL_CLOSED").contains(item.get("status"))) continue;
+            var deadline=rebookDeadline(item);
+            item.put("rebook_deadline",deadline.toString().replace('T',' '));
+            item.put("overdue",!current.isBefore(deadline));
+        }
+        return cases;
+    }
+
     public Object dashboard() {
         long actor=SecurityUtils.getUserId();
         if (SecurityUtils.hasRole("qf_patient") && !staff("qf_desk") && !staff("qf_reviewer")) {
@@ -325,7 +347,7 @@ public class CoordinationService {
             (SELECT COUNT(*) FROM qf_rebook_case x WHERE x.change_id=c.id) affected
             FROM qf_schedule_change c JOIN qf_schedule s ON s.id=c.schedule_id JOIN qf_doctor d ON d.id=s.doctor_id
             ORDER BY c.id DESC LIMIT 100
-            """),"schedules",clinic.schedules(null,null,null,true),"cases",db.queryForList(CASE+" ORDER BY c.id DESC LIMIT 100"),
+            """),"schedules",clinic.schedules(null,null,null,true),"cases",staffCases(),
             "visits",db.queryForList(visitList()+" ORDER BY a.id DESC LIMIT 100"),"batches",clinic.batches(true),
             "batch_actions",db.queryForList("SELECT a.*,b.lot FROM qf_batch_action a JOIN qf_batch b ON b.id=a.batch_id ORDER BY a.id DESC LIMIT 100"));
     }

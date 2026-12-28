@@ -14,6 +14,11 @@ API_PREFIXES = ("/prod-api/", "/dev-api/")
 SKIP = {"connection","transfer-encoding","keep-alive","proxy-authenticate","proxy-authorization","te","trailers","upgrade"}
 
 
+class GatewayServer(ThreadingHTTPServer):
+    # Allow a 100-client burst to queue while the local server starts handler threads.
+    request_queue_size = 128
+
+
 class Gateway(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(WEB), **kwargs)
@@ -47,12 +52,17 @@ class Gateway(SimpleHTTPRequestHandler):
     do_POST = do_PUT = do_DELETE = do_PATCH = write_method
 
     def proxy(self, target):
-        upstream = http.client.HTTPConnection(JAVA.hostname, JAVA.port or 38080, timeout=50)
-        headers = {k:v for k,v in self.headers.items() if k.lower() not in SKIP | {"host","accept-encoding"}}
-        size = int(headers.get("Content-Length", "0"))
+        # HTTPMessage 按大小写无关的方式读取请求头，转成普通字典后会丢失此行为。
+        length = self.headers.get("Content-Length", "0")
+        if not length.isascii() or not length.isdecimal() or len(length) > 10:
+            self.send_error(400)
+            return
+        size = int(length)
         if size > 4 * 1024 * 1024:
             self.send_error(413)
             return
+        upstream = http.client.HTTPConnection(JAVA.hostname, JAVA.port or 38080, timeout=50)
+        headers = {k:v for k,v in self.headers.items() if k.lower() not in SKIP | {"host","accept-encoding"}}
         try:
             upstream.request(self.command, target, self.rfile.read(size) if size else None, headers)
             response = upstream.getresponse()
@@ -81,5 +91,5 @@ if __name__ == "__main__":
         raise SystemExit("deploy/web/index.html missing")
     port = int(os.getenv("QF_WEB_PORT", "35173"))
     print(f"QF web http://127.0.0.1:{port}/clinic/assistant", flush=True)
-    with ThreadingHTTPServer(("127.0.0.1", port), Gateway) as server:
+    with GatewayServer(("127.0.0.1", port), Gateway) as server:
         server.serve_forever()
