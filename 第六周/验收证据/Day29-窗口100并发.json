@@ -1,0 +1,749 @@
+{
+  "db": "qf_day21_e4c17e679f",
+  "requests": 100,
+  "result_codes": {
+    "WINDOW_FULL": 99,
+    "ASSIGNED": 1
+  },
+  "latency_ms": {
+    "min": 131.8,
+    "p50": 263.2,
+    "p95": 369.3,
+    "max": 382.5
+  },
+  "window": 7,
+  "actor": "receiver_east",
+  "columns": [
+    "capacity",
+    "assigned",
+    "records",
+    "items",
+    "events"
+  ],
+  "before": [
+    1,
+    0,
+    0,
+    0,
+    11
+  ],
+  "after": [
+    1,
+    1,
+    1,
+    1,
+    12
+  ],
+  "stock_delta": 0,
+  "replay": {
+    "note": "AR6a6c858d643b42ae959213772724e82a",
+    "status": "ASSIGNED",
+    "version": 1,
+    "trace_id": "d92bb938732e4e17a26fcf9f38b38850",
+    "arrival_no": "AR6a6c858d643b42ae959213772724e82a",
+    "business_id": 6,
+    "next_action": "check-in"
+  },
+  "samples": [
+    {
+      "booking": 10001,
+      "request": "1cfe980a648c4552a3846529a86c60fb",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 172.63
+    },
+    {
+      "booking": 10002,
+      "request": "52d74f570b42493aa8ea5d7553a9e893",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 297.6
+    },
+    {
+      "booking": 10003,
+      "request": "d25259c1ecc34dfca6a9de397ede5b5a",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 357.91
+    },
+    {
+      "booking": 10004,
+      "request": "ff30bd7d731745cbafbcd008adcbb1db",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 217.95
+    },
+    {
+      "booking": 10005,
+      "request": "783515f88a894ca6a8309e415d91e890",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 365.02
+    },
+    {
+      "booking": 10006,
+      "request": "67a3dcc2a6154c879da9b31299adf37c",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 169.46
+    },
+    {
+      "booking": 10007,
+      "request": "c4e58f922f4340cb978c84c127ee19d0",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 310.64
+    },
+    {
+      "booking": 10008,
+      "request": "c2e8862d8eb04e91847f6de16534c139",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 141.14
+    },
+    {
+      "booking": 10009,
+      "request": "061d47580d0e4e4a884312ec2432271a",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 138.61
+    },
+    {
+      "booking": 10010,
+      "request": "d18f409504b746faa1f359412be67101",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 339.71
+    },
+    {
+      "booking": 10011,
+      "request": "825ef70b15fc4d279f1210c90653b0c8",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 275.85
+    },
+    {
+      "booking": 10012,
+      "request": "68827b1a0c0a48a7b7ad3a26cf3007da",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 291.55
+    },
+    {
+      "booking": 10013,
+      "request": "f6c2ae1d07c142db99a663a740b4a115",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 375.62
+    },
+    {
+      "booking": 10014,
+      "request": "9c7dc3e170da4675920fbef1785232ff",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 150.47
+    },
+    {
+      "booking": 10015,
+      "request": "41b47be99cc047049db2e2aae84b4f22",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 196.63
+    },
+    {
+      "booking": 10016,
+      "request": "a10f08f3c7394caaa03b63d03ab161c6",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 214.79
+    },
+    {
+      "booking": 10017,
+      "request": "faeda46467904e60b2c07f03a4471673",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 229.26
+    },
+    {
+      "booking": 10018,
+      "request": "057596dd97dd48dd83b2903262d69c63",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 347.55
+    },
+    {
+      "booking": 10019,
+      "request": "abe26e14e4cd4b8ca122d8d3cefc5844",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 147.84
+    },
+    {
+      "booking": 10020,
+      "request": "4094159b2c124f399496886102697c72",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 241.93
+    },
+    {
+      "booking": 10021,
+      "request": "64ff38175325426d9192496eef284f21",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 179.29
+    },
+    {
+      "booking": 10022,
+      "request": "30cbcb9d07f54787b1a17e1cd03036a7",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 345.24
+    },
+    {
+      "booking": 10023,
+      "request": "cb689b293cb348e086f24a7223eed658",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 272.73
+    },
+    {
+      "booking": 10024,
+      "request": "14cef113d23a4e8c808cd63c589890a4",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 367.64
+    },
+    {
+      "booking": 10025,
+      "request": "85ae81114b0440cdad2d5abc7b1bb12d",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 346.75
+    },
+    {
+      "booking": 10026,
+      "request": "210f25bdb16548969640ba3d34506bcb",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 218.31
+    },
+    {
+      "booking": 10027,
+      "request": "7c54ac0c10724f828b3d07efb61fc786",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 323.23
+    },
+    {
+      "booking": 10028,
+      "request": "5530553057744962b624af5ef8602c8e",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 284.7
+    },
+    {
+      "booking": 10029,
+      "request": "a9785afcefba4d948cafc819acc877b2",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 306.35
+    },
+    {
+      "booking": 10030,
+      "request": "ca68f0ecf2324fc1aaf8db564ebe9980",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 263.86
+    },
+    {
+      "booking": 10031,
+      "request": "544b6cf17dc94a45b17e5d03626eed73",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 352.9
+    },
+    {
+      "booking": 10032,
+      "request": "6bca077f12714db688d78bab07def3a9",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 332.25
+    },
+    {
+      "booking": 10033,
+      "request": "c5249b076f1d48a29cb6fbd65ed5cc04",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 376.61
+    },
+    {
+      "booking": 10034,
+      "request": "f4aa02a3559d4bb389f311d711c34ed3",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 235.49
+    },
+    {
+      "booking": 10035,
+      "request": "f6aeeffa46fe4cfe9858cae05ea310d7",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 332.57
+    },
+    {
+      "booking": 10036,
+      "request": "2575fa43f4c4447a990f1332a775bcf0",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 348.11
+    },
+    {
+      "booking": 10037,
+      "request": "3399d3d514cc4fa7bce6e1f6cdd0a083",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 164.35
+    },
+    {
+      "booking": 10038,
+      "request": "89f350891b0e444daa805cb07caf78ae",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 329.9
+    },
+    {
+      "booking": 10039,
+      "request": "4c0eb87efccf411a98797f3b59da7f7d",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 317.89
+    },
+    {
+      "booking": 10040,
+      "request": "675601f479c143e99bb68edd8f1d88b3",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 252.94
+    },
+    {
+      "booking": 10041,
+      "request": "3ccc59b6c968497f9d2e61c75779a1aa",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 268.36
+    },
+    {
+      "booking": 10042,
+      "request": "208f2f5363364990a369990c48630b63",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 186.05
+    },
+    {
+      "booking": 10043,
+      "request": "525a7399ee6548f5a3862715fef3fe84",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 191.82
+    },
+    {
+      "booking": 10044,
+      "request": "8c4db51cd0ae4942a35052dd865acbc9",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 357.01
+    },
+    {
+      "booking": 10045,
+      "request": "c9d21183a70b4733b60c5857c37d58e4",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 244.89
+    },
+    {
+      "booking": 10046,
+      "request": "e36203944844487aa86fd4776c4cc4d3",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 382.45
+    },
+    {
+      "booking": 10047,
+      "request": "22a169674bd1413980fa9f838c9da4c0",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 359.47
+    },
+    {
+      "booking": 10048,
+      "request": "65beac3ff8dd49e49adcd2ce8868811e",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 196.44
+    },
+    {
+      "booking": 10049,
+      "request": "cceec1b235aa4c179d5fb367ef96dad2",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 158.34
+    },
+    {
+      "booking": 10050,
+      "request": "b64dab98e85b4d96aae73fc06741fef9",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 363.66
+    },
+    {
+      "booking": 10051,
+      "request": "1f6e935067c64a0e83b0d7dba4c60d42",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 319.03
+    },
+    {
+      "booking": 10052,
+      "request": "f61e14d6518f4c718170713b5dc69a8f",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 314.57
+    },
+    {
+      "booking": 10053,
+      "request": "98036c676f544513873dc121b9ba79a0",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 257.3
+    },
+    {
+      "booking": 10054,
+      "request": "8eb0cb338fba410c8aa9afafe54fecc3",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 326.03
+    },
+    {
+      "booking": 10055,
+      "request": "329bbecee96a4420ad6be147f943f8e4",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 206.55
+    },
+    {
+      "booking": 10056,
+      "request": "8652f61a61b842978c02e5fc4d00ef70",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 179.27
+    },
+    {
+      "booking": 10057,
+      "request": "1f6b862d55814c96a478e559e7248509",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 228.56
+    },
+    {
+      "booking": 10058,
+      "request": "366601f8830a4980a29af5a50bb306a5",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 154.95
+    },
+    {
+      "booking": 10059,
+      "request": "4dc20ddcee1d430e94b2ed8a27178eeb",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 299.08
+    },
+    {
+      "booking": 10060,
+      "request": "1ba4372ff287489ea2f5af18316f9b90",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 309.09
+    },
+    {
+      "booking": 10061,
+      "request": "380419b4f9554e16b09d66c0d3a87cde",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 223.76
+    },
+    {
+      "booking": 10062,
+      "request": "91d2c6469f38439f9402960eeb4686e4",
+      "code": "ASSIGNED",
+      "http": 200,
+      "ms": 131.81
+    },
+    {
+      "booking": 10063,
+      "request": "15e3e26f4587409187a2cd52022dc806",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 182.08
+    },
+    {
+      "booking": 10064,
+      "request": "3cd783672ec14ae3b639faeefc0944ae",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 369.29
+    },
+    {
+      "booking": 10065,
+      "request": "5ebc5e2bde404452ad3d8b08fc4955e9",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 311.24
+    },
+    {
+      "booking": 10066,
+      "request": "f41bec4f5a984ef9af514eb7dbfe9ed1",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 348.12
+    },
+    {
+      "booking": 10067,
+      "request": "aa6b31131077470093ef892456debca1",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 241.13
+    },
+    {
+      "booking": 10068,
+      "request": "0277a9d021f344ec8d68bf498e69ff92",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 295.76
+    },
+    {
+      "booking": 10069,
+      "request": "d396321da77f48c69c557212295b0681",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 187.21
+    },
+    {
+      "booking": 10070,
+      "request": "648fc83c21d0419e8d6d809dc1bfd602",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 276.7
+    },
+    {
+      "booking": 10071,
+      "request": "d3ea870249944d78ae1a6b716d6046e2",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 230.75
+    },
+    {
+      "booking": 10072,
+      "request": "a1fb4c1f0b214ec98db60dcc864e1067",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 220.58
+    },
+    {
+      "booking": 10073,
+      "request": "d72822f52c934825a289637d3a6d27ef",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 208.07
+    },
+    {
+      "booking": 10074,
+      "request": "0156c2b69d954aaf842f96159c07c148",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 258.22
+    },
+    {
+      "booking": 10075,
+      "request": "74c4dcbb707a4744a8b7dd304523e770",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 378.18
+    },
+    {
+      "booking": 10076,
+      "request": "432bc8d7aa314f3293dae465508e0372",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 197.38
+    },
+    {
+      "booking": 10077,
+      "request": "465176f5d04b438e8074d5b37caab6e7",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 159.14
+    },
+    {
+      "booking": 10078,
+      "request": "50e0c659402c4b71960bbcbbd11d3d98",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 331.85
+    },
+    {
+      "booking": 10079,
+      "request": "845bbab5424a4d02a0edc5ef600a5ac4",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 375.4
+    },
+    {
+      "booking": 10080,
+      "request": "aeace92f408742528ee22c98673e2147",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 147.85
+    },
+    {
+      "booking": 10081,
+      "request": "1235a6c419474165b43269ab6c8c7ef8",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 150.26
+    },
+    {
+      "booking": 10082,
+      "request": "d4580ab3782e4f9c9b009f6defc0a174",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 244.18
+    },
+    {
+      "booking": 10083,
+      "request": "cda9c2290f7547878ef06a2f34cabc51",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 247.42
+    },
+    {
+      "booking": 10084,
+      "request": "ef884fb996ba46bd9e91dc14da798551",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 289.38
+    },
+    {
+      "booking": 10085,
+      "request": "123fdb9060dc4a99b208b5a0bf14f7c0",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 168.81
+    },
+    {
+      "booking": 10086,
+      "request": "a813f5c1e5e44141a2a0021f72311fbd",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 263.18
+    },
+    {
+      "booking": 10087,
+      "request": "2c5fcb1b379d4a448a13f5fe2d0c5441",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 199.31
+    },
+    {
+      "booking": 10088,
+      "request": "2de495dad52f4a69b2edc93eff5070cb",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 201.75
+    },
+    {
+      "booking": 10089,
+      "request": "e7ca8fee8d8e4ba895a9a1539c75e8d2",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 216.03
+    },
+    {
+      "booking": 10090,
+      "request": "e39b9134bcc44dad9a0c6bc353e41a65",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 140.19
+    },
+    {
+      "booking": 10091,
+      "request": "297c650fceeb474ba432a4c0b1096d16",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 282.85
+    },
+    {
+      "booking": 10092,
+      "request": "24f21cf9551f4c1486f343298d27529f",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 277.34
+    },
+    {
+      "booking": 10093,
+      "request": "db56e0a74c9e46ff91455368d3bb3896",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 337.57
+    },
+    {
+      "booking": 10094,
+      "request": "c74fcd06798e43ec9ba0d47c03ba3455",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 320.86
+    },
+    {
+      "booking": 10095,
+      "request": "aedc657fb6d4446b82639546c3796d51",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 299.05
+    },
+    {
+      "booking": 10096,
+      "request": "90514b0fa9fa4c6f8ac60513503c681b",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 234.16
+    },
+    {
+      "booking": 10097,
+      "request": "76596074a5ac4b858122232dc8aada5b",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 271.91
+    },
+    {
+      "booking": 10098,
+      "request": "ab577afd86404337921351d7134642ca",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 170.77
+    },
+    {
+      "booking": 10099,
+      "request": "0c52e428d9d047bc8b3245cd15f8753c",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 243.82
+    },
+    {
+      "booking": 10100,
+      "request": "c2b556092b1540deb090c01bb204521f",
+      "code": "WINDOW_FULL",
+      "http": 409,
+      "ms": 144.53
+    }
+  ]
+}

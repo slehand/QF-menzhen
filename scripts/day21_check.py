@@ -11,7 +11,8 @@ args.add_argument('--db', default='qf_day21_test')
 args.add_argument('--port', type=int, default=33421)
 args.add_argument('--url', default='http://127.0.0.1:38421')
 opt = args.parse_args()
-assert re.fullmatch('qf_day21_[a-z0-9_]+', opt.db)
+assert re.fullmatch('qf_day21_[a-z0-9_]+', opt.db) or (
+    opt.mode=='setup' and opt.port==33421 and re.fullmatch('qf_w34_day29_[a-f0-9]{10}',opt.db))
 assert re.fullmatch('http://127[.]0[.]0[.]1:[0-9]+', opt.url) and not opt.url.endswith(':38080')
 sql_dir = Path(__file__).resolve().parents[1] / 'source/backend/sql'
 

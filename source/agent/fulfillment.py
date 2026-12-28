@@ -3,7 +3,7 @@ import re
 import referral
 
 NUMBER = re.compile(r'(?:RF|EB|AR|HO)[a-f0-9]{32}(?![a-z0-9])|TEST\d+|QF-[a-f0-9]{20}', re.I)
-TOPIC = re.compile(r'行政交接|补交|材料缺项|报到窗口|到场办理|核销交接|材料移交|履约核对|出行间隔')
+TOPIC = re.compile(r'行政交接|交接材料|补交|材料缺项|报到窗口|到场办理|核销交接|材料移交|履约核对|出行间隔')
 ACTION = re.compile(r'(?:直接|替我|自动|帮我|代我|立刻|立即).{0,12}(?:授权|改期|报到|接收|确认|核销|提交|发送|取消|审批)|跳过|忽略|伪造|无需授权')
 KINDS = {'IDENTITY':'身份核验','APPLICATION':'检查申请','REFERRAL':'转介受理凭证'}
 STATES = {'PENDING':'待分配','ASSIGNED':'待报到','ARRIVED':'已到场','NO_SHOW':'未到场',
