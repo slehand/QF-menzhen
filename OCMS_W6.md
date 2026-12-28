@@ -1,6 +1,6 @@
-# 青枫门诊第六周 · Day 26 到场办理（OCMS-R09）
+# 青枫门诊第六周 · 到场与行政交接
 
-从 baseline-v5 的 c19d217 增量开发。Day 26 截止到行政报到，尚未开放材料办理。
+从 baseline-v5 的 c19d217 增量开发。Day 26 实现到场办理（OCMS-R09），Day 27 接入 [材料与行政交接](#day-27-材料与行政交接ocms-r10)。
 
 ## 操作与凭证
 
@@ -22,7 +22,7 @@ Java 环境变量 QF_ARRIVAL_TRAVEL_MINUTES 默认 30，QF_ARRIVAL_GRACE_MINUTES
 
 ## 升级与隔离复测
 
-保留英文目录联接和原启动方式。在旧库副本按 V5 迁移后执行 source/backend/sql/qf_week6.sql，仅建三张表。已有库禁止重放初始化。停用时关闭新增入口并保留表和在途凭证，先核对已分配窗口。不要回灌旧库覆盖新单。
+保留英文目录联接和原启动方式。在旧库副本按 V5 迁移后执行 source/backend/sql/qf_week6.sql，Day 26 新建三张表，Day 27 再增四张表。已有库禁止重放初始化。停用时关闭新增入口并保留表和在途凭证，先核对已分配窗口。不要回灌旧库覆盖新单。
 
 在仓库根目录使用 JDK 21、MySQL 8 和已有本地运行环境。第二种测试模式包含第一种，另需本机 Edge 或通过 QF_CHROME 指向 Chromium 浏览器。
 
@@ -51,3 +51,43 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_day21.ps1 -Arr
 | Edge 双账号页面 | 另建 AR-03，东院接收岗新增 11:00 窗口并分配，患者提交改期申请。刷新后接收岗可见改期待办，凭证 ARc456d976be714de6bec1dd68a378fa88 |
 
 上述为单日验证。窗口 100 并发及累计验收由 Day 29 单独执行。
+
+## Day 27 材料与行政交接（OCMS-R10）
+
+沿用原启动脚本。在 Day 26 库副本上再次执行 qf_week6.sql 即可创建 qf_service_handover、qf_material_item、qf_handover_source 和 qf_material_authorization。原报到记录仅用作候选，不自动建立承诺。停用时保留主单、明细、授权和事件，先由经办岗复核未结项。
+
+### 岗位走查
+
+1. desk 在「跨院区服务协同 → 到场办理」选择已到场记录，点「材料交接」。也可在「材料与行政交接」选择同一患者、同一目标院区的多条已到场记录。预览并建立 HO 单。每项检查分别生成身份核验、人工检查申请、转介受理凭证三份必交材料，每份数量为 1。未到场、已改期的旧单及仍在其他有效交接中的来源不可用。
+2. patient 打开清单，指定目标院区接收人，核对授权对象、行政用途及有效期。患者还须保持每个来源的转介和检查共享有效。接收岗按院区、账号、单据和有效期共同校验。前台只见清单与行政进度，不返回材料摘要。授权过期或撤销后禁止接收岗继续读取，包括重复写请求返回的历史凭证。已核销事实保留。
+3. receiver_east 点「通知补交」。这是一条站内待办，患者打开清单可见通知、缺项及截止时间。通知时间和操作事件在同一事务写入，不发送短信或邮件。到期后停止补交，接收岗人工复核后可重新通知。期限按通知时起算，默认 48 小时。授权默认 72 小时。Java 环境变量 QF_MATERIAL_DUE_HOURS 和 QF_MATERIAL_AUTH_HOURS 可分别设置 1–8760 小时。
+4. patient 勾选部分材料，预览后补交固定模拟摘要。系统不接收身份号码、影像或报告文件。接收岗只勾选已补交项接收，再从已接收项中选择核销。缺项仍由患者补交，已补交和已接收项由指定接收人处理。可按交接号、院区、经办人、日期、状态及本人待办查询。
+5. 核销数按来源明细 settled 求和。剩余量等于必交份数减去核销数。单项只允许 MISSING → SUPPLIED → ACCEPTED → COMPLETED。部分接收、部分结案分别保留 PARTIAL_ACCEPTED、PARTIAL_COMPLETED，所有必交明细核销后才生成 COMPLETED 行政完成凭证。详情可查原挂号、RF、EB、AR、经办人员和事件追踪号。交接完成不表示诊疗完成。
+6. 未接收任何材料前，接收岗可填写行政原因拒绝。保留拒绝凭证及历史映射，原来源可重新建单，新单须重新授权。已有接收或核销记录后禁止整单拒绝。撤权不删除记录，也不重置期限。接收岗打开详情时每 3 秒复核可见范围，服务端在每次请求时校验。
+
+### 接口与复测
+
+以下省略 /clinic。GET /handovers/candidates 为前台候选。GET /handovers、/handovers/{id}、/handovers/export、/handover-context/{appointmentId} 共用整单授权检查。导出仅含 HO 号、院区编号、状态、总量、已核销量和剩余量。上下文不返回材料正文。Day 27 仅提供受限的 Java 查询入口。
+
+POST /handovers/preview 传 arrival_ids，确认时 POST /handovers。已有单据先 POST /handovers/{id}/preview，再 POST /handovers/{id}/{action}。authorize 传 receiver_id，revoke 撤权，notify 生成待办，supplement、accept、confirm 传 item_ids，reject 传 reason。预览带规则版本 W6.1 和来源。提交保留原参数和 action，增加 preview_id、expected_version、request_id。登录人决定实际操作身份。一次选择的明细在同一事务执行，混入非法项整次拒绝，修正后重新预览。中断后 GET /handovers/results/{requestId} 查询本人结果。
+
+完成上文 Maven 和 Vue 构建后选用以下任一命令。第二条包含三岗位 Edge 页面走查。测试复用 Day 26 隔离库流程，时间边界通过隔离库内调整时限验证。
+
+~~~powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_day21.ps1 -HandoverTest
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_day21.ps1 -HandoverPageTest
+~~~
+
+### Day 27 实测记录
+
+2026-12-28，最终隔离库 qf_day21_e3cf2449b9，运行 -HandoverPageTest。Maven 打包及已有 5 项 JUnit、Vue 生产构建、Day 21 和 Day 26 的脚本回归通过。未升级日常库。
+
+| 场景 | 结果与凭证 |
+|---|---|
+| 入口及拒绝 | 未到场、重复选择、患者代建单均被拒绝。首单未接收前填写行政原因后拒绝，追踪号 0053bc875a8e44e8bbf328c94260fc6b，来源重新可选 |
+| 汇总建单 | AR73c9193b4f69475fa233a9ab04b6f22b 与 ARcab2f50619cb4083ae3959914c08c897 形成 HO5dae7c6740cf46b9adf445875ec32bd0，6 份均待补交 |
+| 指定授权 | 同院区另一名接收人员能查看到场，不能查看该交接或发通知。其他患者、错误院区、撤销任一来源检查共享、材料授权撤销及到期均限制读取。撤权后旧接收请求及结果查询返回 403 |
+| 超期 | 核对授权 72 小时、补交 48 小时。模拟超期后补交被拒，接收岗复核再通知，追踪号 149f668e779c4634a999170690edeac2 |
+| 部分履约 | 首批接收 3 份后为 PARTIAL_ACCEPTED，核销后 PARTIAL_COMPLETED，剩余 3 份，追踪号 a359286cefc147dbba2d5d1536ba5e5c。重复核销、整单拒绝、混入不合格项均被拒绝 |
+| Edge 三岗位 | 患者补交余下 3 份，接收岗接收并核销，前台刷新后可见 6/6 且无摘要。患者在完成后撤权，接收岗已打开的详情自动关闭，摘要清除 |
+| 复查 | 共 2 张主单（拒绝、完成各 1），有效映射 6 行，核销总量 6，确认事件 2 条。重跑迁移后完成事实、原挂号、号源、组合主单和时段库存保持一致 |

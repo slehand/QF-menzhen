@@ -32,6 +32,7 @@
     <el-table-column fixed="right" label="操作" min-width="240">
       <template #default="{row}">
         <el-button link type="primary" @click="show(row,'detail')">详情</el-button>
+        <el-button v-if="row.status==='ARRIVED'" link type="primary" @click="emit('handover',row.id)">材料交接</el-button>
         <el-button v-for="a in actions(row)" :key="a" link :type="a==='no-show'?'danger':'primary'" @click="show(row,a)">{{labels[a]}}</el-button>
       </template>
     </el-table-column>
@@ -84,6 +85,7 @@
 </template>
 
 <script setup>
+const emit=defineEmits(['handover'])
 import { clinicRequest } from '@/api/clinic'
 import { request,period } from './request'
 const props=defineProps(['patient','receiver','appointment','focus'])
@@ -107,7 +109,7 @@ function progress(r) {
 function next(r) {
   if (!r.source_ok) return '来源变化，请联系前台复核'
   if (r.status==='ASSIGNED') return r.change_request?'接收岗处理改期':'患者报到，接收岗核验'
-  return {PENDING:'目标院区分配窗口',ARRIVED:'待行政交接',NO_SHOW:'接收岗人工跟进',RESCHEDULED:'查看新窗口'}[r.status]
+  return {PENDING:'目标院区分配窗口',ARRIVED:'查看材料交接',NO_SHOW:'接收岗人工跟进',RESCHEDULED:'查看新窗口'}[r.status]
 }
 function actions(r) {
   if (!r.source_ok) return []

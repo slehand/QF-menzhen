@@ -65,7 +65,11 @@
         </el-table>
       </el-tab-pane>
       <el-tab-pane label="到场办理" name="arrivals">
-        <Arrivals v-if="tab==='arrivals'" ref="arrivals" :patient="patient" :receiver="receiver" :appointment="linked" :focus="arrivalFocus" />
+        <Arrivals @handover="openHandover" v-if="tab==='arrivals'" ref="arrivals" :patient="patient" :receiver="receiver" :appointment="linked" :focus="arrivalFocus" />
+      </el-tab-pane>
+      <el-tab-pane label="材料与行政交接" name="handovers">
+        <Handovers v-if="tab==='handovers'" ref="handovers" :desk="desk" :patient="patient" :receiver="receiver"
+          :appointment="linked" :arrival="handoverArrival"/>
       </el-tab-pane>
       <el-tab-pane label="检查申请与组合预约" name="exams">
         <el-tag v-if="linked" closable @close="reset">原预约 {{original?.number || linked}}</el-tag>
@@ -119,6 +123,7 @@ import useUserStore from '@/store/modules/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { clinicRequest } from '@/api/clinic'
 import Catalog from './Catalog.vue'
+import Handovers from './Handovers.vue'
 import Arrivals from './Arrivals.vue'
 import Exams from './Exams.vue'
 import Resources from './Resources.vue'
@@ -155,6 +160,11 @@ const next={WAIT_PATIENT:'患者核对并确认',SUBMITTED:'目标院区处理',
 const labels={create:'登记转介',confirm:'确认转介',withdraw:'撤回',accept:'接收',reject:'拒收'}
 const outcome={create:'WAIT_PATIENT',confirm:'SUBMITTED',accept:'ACCEPTED',reject:'REJECTED',withdraw:'WITHDRAWN'}
 const tab=ref('list'), busy=ref(false), saving=ref(false), error=ref(''), receipt=ref('')
+const handovers=ref(), handoverArrival=ref()
+function openHandover(id) {
+  handoverArrival.value=id
+  tab.value='handovers'
+}
 const arrivals=ref(), arrivalFocus=ref('')
 function openArrival(no) {
   detailOpen.value=false
@@ -179,6 +189,7 @@ function actions(row) {
   return options
 }
 async function load() {
+  if (tab.value==='handovers' && handovers.value) return handovers.value.load()
   if (tab.value==='arrivals' && arrivals.value) return arrivals.value.load()
   if (tab.value==='exams' && exams.value) return exams.value.load()
   if (tab.value==='resources' && resources.value) return resources.value.load()
