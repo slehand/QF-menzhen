@@ -196,3 +196,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_day21.ps1 -Day
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check_day21.ps1 -Day29New
 .runtime/python/python.exe -B -X utf8 scripts/day29_report.py qf_w34_day29_d453d939fe qf_day21_e4c17e679f
 ~~~
+
+
+## Day 30 最终整理与 V6.0 交付
+
+2026-12-28，Maven 打包及 5 项 JUnit、Vue 生产构建通过。Day30Test 在 qf_day21_60896ebf7e 完成同患者两项检查冲突、改选、合并交接与迁移后原单核对。Day28Test 在 qf_day21_b1d2512c53 复验 36 条明细、四项指标和 Edge 岗位页面。日常库未变动。
+
+- [发布说明与复验方法](第六周/发布说明.md)
+- [本期业务设计与岗位操作说明](第六周/本期业务设计与岗位操作说明.md)
+- [增量验收与业务核对记录](第六周/增量验收与业务核对记录.md)
+- [第 7—8 周开发衔接清单](第六周/第7—8周开发衔接清单.md)

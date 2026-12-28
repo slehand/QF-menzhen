@@ -1,0 +1,139 @@
+{
+  "db": "qf_day21_60896ebf7e",
+  "draft": "DF5054348acc5c4e5c9d0fe3a2e1ca57f1",
+  "referral": {
+    "business_id": 4,
+    "version": 3,
+    "status": "ACCEPTED",
+    "trace_id": "d4d7dd17ff684ddbabbc7712fae9c4c7",
+    "next_action": "exam-application",
+    "note": "RFbdca4c3e0eaa46c1891853cd8885aef7",
+    "referral_no": "RFbdca4c3e0eaa46c1891853cd8885aef7"
+  },
+  "bookings": [
+    {
+      "exam": 1,
+      "slots": [
+        12,
+        15,
+        18
+      ],
+      "receipt": {
+        "business_id": 1,
+        "version": 2,
+        "status": "CONFIRMED",
+        "trace_id": "1baaa45f737e4479b4b3e8a3112d2dff",
+        "next_action": "arrival",
+        "note": "EBb00da97967c749e1a87c390222667c0f",
+        "booking_no": "EBb00da97967c749e1a87c390222667c0f"
+      }
+    },
+    {
+      "exam": 2,
+      "slots": [
+        11,
+        14,
+        17
+      ],
+      "receipt": {
+        "business_id": 2,
+        "version": 2,
+        "status": "CONFIRMED",
+        "trace_id": "fd9087b0864542678b876c26b222cc75",
+        "next_action": "arrival",
+        "note": "EB65c9975b78974efab30707cd275b5e1f",
+        "booking_no": "EB65c9975b78974efab30707cd275b5e1f"
+      }
+    }
+  ],
+  "arrivals": [
+    {
+      "booking": "EBb00da97967c749e1a87c390222667c0f",
+      "planned": "2026-12-29T11:00:00",
+      "receipt": {
+        "business_id": 1,
+        "version": 2,
+        "status": "ARRIVED",
+        "trace_id": "ce0cf51869794fa78cfe2943dda65b0c",
+        "next_action": "handover",
+        "note": "ARc8b161134a774830b8b0cf5839d3626f",
+        "arrival_no": "ARc8b161134a774830b8b0cf5839d3626f"
+      }
+    },
+    {
+      "booking": "EB65c9975b78974efab30707cd275b5e1f",
+      "planned": "2026-12-29T14:00:00",
+      "receipt": {
+        "business_id": 2,
+        "version": 2,
+        "status": "ARRIVED",
+        "trace_id": "9c8ef3cb04d4429193052bc2f5b14f36",
+        "next_action": "handover",
+        "note": "AR3ffe8b5e14be40539ee78891caf3ef2e",
+        "arrival_no": "AR3ffe8b5e14be40539ee78891caf3ef2e"
+      }
+    }
+  ],
+  "conflict": {
+    "slots": [
+      12,
+      15,
+      18
+    ],
+    "code": "RESOURCE_INCOMPLETE",
+    "before": [
+      "0",
+      "3"
+    ],
+    "after": [
+      "0",
+      "3"
+    ],
+    "second_bundles": 0
+  },
+  "assistant": {
+    "trace": "637b1faaefcb5a558868",
+    "sources": [
+      "QF-P17",
+      "QF-P18",
+      "QF-P19"
+    ],
+    "missing": 6
+  },
+  "batches": [
+    {
+      "business_id": 1,
+      "version": 6,
+      "status": "PARTIAL_COMPLETED",
+      "trace_id": "ba3758636666464a9671b79662694740",
+      "next_action": "supplement",
+      "note": "HOd5508afa22e444ab920abbacdcf3222a",
+      "handover_no": "HOd5508afa22e444ab920abbacdcf3222a",
+      "total": 6,
+      "completed": 3,
+      "remaining": 3,
+      "missing": 3,
+      "accepted": 0
+    },
+    {
+      "business_id": 1,
+      "version": 9,
+      "status": "COMPLETED",
+      "trace_id": "9f1d7a3a1abe469b9f5dba3354245b97",
+      "next_action": "closed",
+      "note": "HOd5508afa22e444ab920abbacdcf3222a",
+      "handover_no": "HOd5508afa22e444ab920abbacdcf3222a",
+      "total": 6,
+      "completed": 6,
+      "remaining": 0,
+      "missing": 0,
+      "accepted": 0
+    }
+  ],
+  "original": "TEST101",
+  "status": "BOOKED",
+  "original_delta": 0,
+  "held": 0,
+  "booked": 6,
+  "settled": 6
+}

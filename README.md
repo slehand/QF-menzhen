@@ -1,10 +1,14 @@
 # 青枫门诊智能挂号与就诊服务 Agent 系统
 
-V2.0 · 校内实训与企业交接。使用模拟排班、患者账号和药品台账。
+V6.0 · 青枫门诊教学系统。Windows 使用 JDK 21，保留原启动入口。
+
+**交付入口**　[升级、配置和停用](第六周/发布说明.md) · [业务与岗位](第六周/本期业务设计与岗位操作说明.md) · [验收与核对](第六周/增量验收与业务核对记录.md) · [下一阶段](第六周/第7—8周开发衔接清单.md)
+
+从原挂号到行政交接的完整复验见 [Day 30 脚本](scripts/day30_check.py)。第五、六周的操作细节分别见 [OCMS_W5](OCMS_W5.md) 和 [OCMS_W6](OCMS_W6.md)。下文原阶段问答、部署与证据说明继续保留，V6.0 复验以 Windows 发布说明为准。
 
 ## Windows 启动
 
-在本机双击 `start_all.bat`，或从 PowerShell 执行 `.\start_all.bat`。就绪后打开 <http://127.0.0.1:35173/>，手动输入账号和密码。登录页提供门诊患者自助注册，其他岗位账号由管理员分配。本机已准备工作区内的 Python 3.13 和 Redis。其他电脑需安装 Java 17、Python 3.13 与 MySQL 8，并启动 Redis。只从源码构建时还需 Maven、Node.js 与 npm。
+在本机双击 `start_all.bat`，或从 PowerShell 执行 `.\start_all.bat`。就绪后打开 <http://127.0.0.1:35173/>，手动输入账号和密码。登录页提供门诊患者自助注册，其他岗位账号由管理员分配。本机已准备工作区内的 Python 3.13 和 Redis。其他电脑需安装 JDK 21、Python 3.13 与 MySQL 8，并启动 Redis。只从源码构建时还需 Maven、Node.js 与 npm。
 
 - `patient`、`patient2`：患者，查询号源、查看本人预约、确认办理。
 - `desk`：前台，查看管理页，维护医生排班与药品批次。
@@ -16,13 +20,13 @@ Windows 启动会为本地 33306 端口准备隔离 MySQL 数据目录，可复�
 
 ## Linux 或 macOS 启动
 
-事先启动 MySQL 8 和 Redis，按 `config.env.example` 设置端口、账号和口令，再运行 `bash start_all.sh`。预构建部署包只需 Java 17、Python 3.13、MySQL 8 和 Redis。首次安装 Agent 依赖需能访问包源。停止演示可在脚本终端按 Ctrl+C。Windows 若要停止由启动脚本建立的进程，可逐一核对 `.runtime/*.pid` 与对应监听端口后结束。MySQL 与 SQLite 状态保存在私有运行目录。
+事先启动 MySQL 8 和 Redis，按 `config.env.example` 设置端口、账号和口令，再运行 `bash start_all.sh`。预构建部署包只需 JDK 21、Python 3.13、MySQL 8 和 Redis。首次安装 Agent 依赖需能访问包源。停止演示可在脚本终端按 Ctrl+C。Windows 若要停止由启动脚本建立的进程，可逐一核对 `.runtime/*.pid` 与对应监听端口后结束。MySQL 与 SQLite 状态保存在私有运行目录。
 
 ## 从源码启动
 
-1. 用 MySQL 客户端创建 UTF-8 演示库并依次导入 `source/backend/sql/ry_20261117.sql`、`quartz.sql`、`qf_clinic.sql`、`qf_patient_registration.sql`。只在空库导入上游结构。原有门诊库可运行注册迁移脚本，并重启 Java 刷新配置。管理员可在参数设置中通过 `sys.account.registerUser` 管理自助注册开关。
+1. 用 MySQL 客户端创建 UTF-8 演示库并依次导入 `source/backend/sql/ry_20261117.sql`、`quartz.sql`、`qf_clinic.sql`、`qf_patient_registration.sql`。只在空库导入上游结构。之后按顺序执行 qf_week3.sql、qf_week4.sql、qf_week5.sql、qf_week5_map.sql、qf_week6.sql。原有库按发布说明增量升级。管理员可在参数设置中通过 `sys.account.registerUser` 管理自助注册开关。
 2. 设置 `QF_BRIDGE_SECRET`、`QF_TOKEN_SECRET`（各至少 32 字符）。Java、Python 启动环境中的桥接密钥须一致。
-3. Java：`mvn -f source/backend/pom.xml -DskipTests package`，执行 `java -jar source/backend/ruoyi-admin/target/ruoyi-admin.jar --spring.profiles.active=druid,clinic`。
+3. Java：`mvn -f source/backend/pom.xml "-Dmaven.repo.local=$PWD/.runtime/maven" -pl ruoyi-admin -am package`，执行 `java -jar source/backend/ruoyi-admin/target/ruoyi-admin.jar --spring.profiles.active=druid,clinic`。
 4. Python：`python -m pip install -r source/agent/requirements.txt`，执行 `python -m uvicorn --app-dir source/agent main:app --host 127.0.0.1 --port 38081`。
 5. Vue：`npm --prefix source/frontend ci --registry https://registry.npmjs.org`，再执行 `npm --prefix source/frontend run dev`。构建产物可用 `npm --prefix source/frontend run build:prod` 重建。
 

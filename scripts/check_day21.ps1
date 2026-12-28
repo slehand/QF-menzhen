@@ -1,5 +1,5 @@
 # Run from a Windows development checkout after building ruoyi-admin.
-param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8,[switch]$Week5Test,[switch]$ArrivalTest,[switch]$ArrivalPageTest,[switch]$HandoverTest,[switch]$HandoverPageTest,[switch]$Day28Test,[switch]$Day29Legacy,[switch]$Day29New)
+param([switch]$PageDemo,[switch]$ExamTest,[switch]$AgentTest,[int]$HoldSeconds=8,[switch]$Week5Test,[switch]$ArrivalTest,[switch]$ArrivalPageTest,[switch]$HandoverTest,[switch]$HandoverPageTest,[switch]$Day28Test,[switch]$Day29Legacy,[switch]$Day29New,[switch]$Day30Test)
 $ErrorActionPreference='Stop'
 if ($ArrivalPageTest) { $ArrivalTest=$true }
 if ($HandoverPageTest) { $HandoverTest=$true }
@@ -64,7 +64,7 @@ try {
     & $Python -B $Check setup --db $Db
     if ($LASTEXITCODE) { throw 'Migration checks failed.' }
     Copy-Item $Jar "$Dir\test.jar" -Force
-    if ($PageDemo -or $AgentTest -or $Week5Test -or $Day28Test -or $Day29Legacy -or $Day29New) {
+    if ($PageDemo -or $AgentTest -or $Week5Test -or $Day28Test -or $Day30Test -or $Day29Legacy -or $Day29New) {
         if (Test-Day21Port 38424) { throw 'Agent test port 38424 already occupied.' }
         $env:QF_BRIDGE_SECRET=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
         $env:QF_JAVA_URL='http://127.0.0.1:38421'
@@ -83,6 +83,7 @@ try {
     if ($ArrivalTest) { $Check=Join-Path $PSScriptRoot 'day26_check.py' }
     if ($HandoverTest) { $Check=Join-Path $PSScriptRoot 'day27_check.py' }
     if ($Day28Test) { $Check=Join-Path $PSScriptRoot 'day28_check.py' }
+    if ($Day30Test) { $Check=Join-Path $PSScriptRoot 'day30_check.py' }
     if ($Day29New) { $Check=Join-Path $PSScriptRoot 'day29_check.py' }
     $secret=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N')
     $Backend=Start-Process (Get-Command java).Source -WindowStyle Hidden -WorkingDirectory $Dir -PassThru -RedirectStandardOutput "$Dir\java.log" -RedirectStandardError "$Dir\java.err" -ArgumentList "-Duser.timezone=Asia/Shanghai -DQF_TOKEN_SECRET=$secret -DQF_DB_PORT=33421 -DQF_DB_NAME=$Db -DQF_REDIS_PORT=36421 -DQF_JAVA_PORT=38421 -DQF_OPERATIONS_ENABLED=$ops -jar test.jar --spring.profiles.active=druid,clinic"
